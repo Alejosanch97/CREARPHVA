@@ -201,7 +201,7 @@ function Board({ proj, onBack, onEdit, openTask }) {
             return (
               <div key={c.id} className={`col ${over === c.id ? "over" : ""}`}
                 onDragOver={(e) => { e.preventDefault(); setOver(c.id); }} onDragLeave={() => setOver(null)}
-                onDrop={(e) => { e.preventDefault(); setOver(null); move(e.dataTransfer.getData("text/plain") || dragId, c.id); }}>
+                onDrop={(e) => { e.preventDefault(); setOver(null); move(e.dataTransfer.getData("text/plain") || dragId, c.id); setDragId(null); }}>
                 <div className="col-head"><i style={{ background: c.color }} />{c.label}<span className="n">{items.length}</span><span className="pts">{pts(items)} pts</span></div>
                 <div className="col-list">
                   {items.map((t) => <TaskCard key={t.Id} t={t} onOpen={() => openTask(t.Id)} dragging={dragId === t.Id} onDrag={setDragId} />)}
