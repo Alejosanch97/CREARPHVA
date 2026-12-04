@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { Avatar, Bar, Empty, Field, PeoplePicker, Semaforo, Seg, Sheet, Sparkline, Stars, toast } from "../components/ui";
-import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo } from "../lib/phva";
+import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo, PUBLICOS, publico, publicosDe, guessPublico, matchPublico } from "../lib/phva";
 import { GESTIONES, gestion } from "../config";
-import { fmtDay, timeAgo, today, uid } from "../lib/util";
+import { fmtDay, timeAgo, today, uid, norm, MESES, parseYmd } from "../lib/util";
 
 const SUGERENCIAS = {
   directiva: [
@@ -36,7 +36,7 @@ const SUGERENCIAS = {
 export default function PhvaPlan() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { data, me, save } = useApp();
+  const { data, me, save, saveMany } = useApp();
   const plan = data.planes.find((p) => p.Id === id);
   const s = useMemo(() => (plan ? planStats(plan, data) : null), [plan, data]);
   const [edit, setEdit] = useState(false);
@@ -44,6 +44,11 @@ export default function PhvaPlan() {
   const [accion, setAccion] = useState(null);
   const [evalOpen, setEvalOpen] = useState(false);
   const [phaseText, setPhaseText] = useState(null);
+  const [pub, setPub] = useState("all");      // filtro de público
+  const [q, setQ] = useState("");              // búsqueda
+  const [est, setEst] = useState("all");       // estado
+  const [view, setView] = useState("fases");   // fases | lista
+  const [groupBy, setGroupBy] = useState("publico");
 
   if (!plan) return <div className="page"><PageHead title="PHVA" /><div className="card"><Empty icon={<Target />} title="Plan no encontrado" text="Puede que lo hayan borrado o no tengas acceso." action={<button className="btn primary" onClick={() => nav("/app/phva")}>Volver</button>} /></div></div>;
 
@@ -54,6 +59,10 @@ export default function PhvaPlan() {
   const myEval = s.evals.find((e) => e.Evaluador_Id === me.User_Id);
 
   const toggleAccion = (a) => save("PHVA_Acciones", { ...a, Estado: a.Estado === "hecha" ? "pendiente" : "hecha" });
+  const nq = norm(q);
+  const accF = s.acciones.filter((a) => matchPublico(a, pub)
+    && (est === "all" || (est === "vencida" ? a.Estado !== "hecha" && a.Fecha_Limite && a.Fecha_Limite < today() : (a.Estado || "pendiente") === est))
+    && (!nq || norm(`${a.Descripcion} ${a.Linea || ""}`).includes(nq)));
   const canAccion = (a) => canEdit || a.Responsable_Id === me.User_Id;
 
   const exportCsv = () => {
@@ -97,10 +106,15 @@ export default function PhvaPlan() {
       </section>
 
       {/* ---------- ciclo ---------- */}
-      <div className="row between"><h2 className="display" style={{ fontSize: 22 }}>Ciclo PHVA</h2>{s.vencidas > 0 && <span className="chip" style={{ color: "var(--bad)" }}><CalendarClock size={12} /> {s.vencidas} acciones vencidas</span>}</div>
+      <div className="row between wrap"><h2 className="display" style={{ fontSize: 22 }}>Ciclo PHVA</h2>{s.vencidas > 0 && <span className="chip" style={{ color: "var(--bad)" }}><CalendarClock size={12} /> {s.vencidas} acciones vencidas</span>}</div>
+
+      <FilterBar acciones={s.acciones} metas={s.metas.map((m) => m.meta)} pub={pub} setPub={setPub} q={q} setQ={setQ} est={est} setEst={setEst} view={view} setView={setView}
+        canEdit={canEdit} onAuto={() => autoClasificar(s.acciones, saveMany)} shown={accF.length} />
+
+      {view === "lista" ? <AccionesLista acciones={accF} groupBy={groupBy} setGroupBy={setGroupBy} canAccion={canAccion} onToggle={toggleAccion} onOpen={setAccion} /> : (
       <div className="fase-board">
         {FASES.map((f) => {
-          const acc = s.acciones.filter((a) => a.Fase === f.id).sort((a, b) => (a.Estado === "hecha") - (b.Estado === "hecha") || String(a.Fecha_Limite || "9").localeCompare(String(b.Fecha_Limite || "9")));
+          const acc = accF.filter((a) => a.Fase === f.id).sort((a, b) => (a.Estado === "hecha") - (b.Estado === "hecha") || String(a.Fecha_Limite || "9").localeCompare(String(b.Fecha_Limite || "9")));
           const txt = plan[FASE_FIELD[f.id]];
           return (
             <section key={f.id} className="fase glass">
@@ -121,6 +135,7 @@ export default function PhvaPlan() {
                       <input type="checkbox" checked={a.Estado === "hecha"} disabled={!canAccion(a)} onChange={() => toggleAccion(a)} aria-label="Hecha" />
                       <button className="grow stack" style={{ gap: 3, textAlign: "left" }} onClick={() => canAccion(a) && setAccion(a)}>
                         <span className="d">{a.Descripcion}</span>
+                        <PubTags row={a} />
                         <span className="row muted tiny" style={{ gap: 6 }}>
                           {a.Responsable_Id && <><Avatar user={userById(data, a.Responsable_Id)} size={16} />{userById(data, a.Responsable_Id)?.Nombre?.split(" ")[0]}</>}
                           {a.Fecha_Limite && <span className={late ? "due late" : ""}>{fmtDay(a.Fecha_Limite)}</span>}
@@ -130,12 +145,14 @@ export default function PhvaPlan() {
                     </div>
                   );
                 })}
-                {canEdit && <button className="add-inline" onClick={() => setAccion({ Plan_Id: plan.Id, Fase: f.id, Estado: "pendiente", Responsable_Id: me.User_Id })}><Plus size={14} /> Acción</button>}
+                {!acc.length && (pub !== "all" || q || est !== "all") && <p className="muted tiny" style={{ padding: "4px 6px" }}>Nada con este filtro.</p>}
+                {canEdit && <button className="add-inline" onClick={() => setAccion({ Plan_Id: plan.Id, Fase: f.id, Estado: "pendiente", Responsable_Id: me.User_Id, Publico: PUBLICOS.some((x) => x.id === pub) ? [pub] : [] })}><Plus size={14} /> Acción</button>}
               </div>
             </section>
           );
         })}
       </div>
+      )}
 
       {/* ---------- metas ---------- */}
       <section className="card">
@@ -143,18 +160,19 @@ export default function PhvaPlan() {
           <h3>Metas e indicadores</h3>
           {canEdit && <button className="btn soft sm" onClick={() => setMeta({ Plan_Id: plan.Id, Unidad: "%", Sentido: "subir", Frecuencia: "periodo", Peso: 1, Responsable_Id: me.User_Id, Orden: s.metasCount + 1 })}><Plus size={14} /> Meta</button>}
         </div>
+        {pub !== "all" && s.metas.length > 0 && !s.metas.some((m) => matchPublico(m.meta, pub)) && <p className="muted small">Ninguna meta clasificada para «{pub === "sin" ? "Sin público" : publico(pub)?.label}».</p>}
         {!s.metas.length ? <Empty icon={<Target />} title="Sin metas todavía" text="Cada meta tiene un indicador numérico, una línea base y un valor objetivo. Registra el valor de cada periodo y el cumplimiento se calcula solo." /> : (
           <div style={{ overflowX: "auto" }}>
             <table className="metas-table" style={{ minWidth: 820 }}>
               <thead><tr><th>Meta / indicador</th><th>Línea base</th><th>Meta</th><th>Último</th><th style={{ width: 170 }}>Cumplimiento</th><th>Tendencia</th><th>Resp.</th></tr></thead>
               <tbody>
-                {s.metas.map((m) => {
+                {s.metas.filter((m) => matchPublico(m.meta, pub)).map((m) => {
                   const col = SEMAFORO[semaforo(m.capped)].color;
                   const per = periodsFor(m.meta.Frecuencia, plan.Anio);
                   const pts = m.serie.map((x) => ({ v: Number(x.Valor), label: periodLabel(x.Periodo), txt: fmtNum(x.Valor, m.meta.Unidad) }));
                   return (
                     <tr key={m.meta.Id} className="item" style={{ cursor: "pointer" }} onClick={() => setMeta(m.meta)}>
-                      <td className="meta-name"><strong>{m.meta.Indicador || m.meta.Meta}</strong><small>{m.meta.Meta && m.meta.Indicador ? m.meta.Meta : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small></td>
+                      <td className="meta-name"><strong className="clamp2">{m.meta.Indicador || m.meta.Meta}</strong><PubTags row={{ Publico: m.meta.Publico }} small /><small className="clamp2">{m.meta.Meta && m.meta.Indicador ? m.meta.Meta : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small></td>
                       <td className="mono muted">{fmtNum(m.meta.Linea_Base, m.meta.Unidad)}</td>
                       <td className="mono strong">{m.meta.Sentido === "bajar" ? "≤ " : "≥ "}{fmtNum(m.meta.Valor_Meta, m.meta.Unidad)}</td>
                       <td className="mono strong">{fmtNum(m.valor, m.meta.Unidad)}{m.last && <div className="muted tiny">{periodLabel(m.last.Periodo)}</div>}</td>
@@ -205,6 +223,138 @@ export default function PhvaPlan() {
     </div>
   );
 }
+
+/* =================== públicos: etiquetas, selector, filtros y lista =================== */
+export function PubTags({ row, small = false }) {
+  const ids = publicosDe(row);
+  if (!ids.length && !row.Linea) return null;
+  return (
+    <span className="pub-tags">
+      {row.Linea && <span className="linea-tag">{row.Linea}</span>}
+      {ids.map((id) => { const p = publico(id); return p ? <span key={id} className={`pub-tag ${small ? "sm" : ""}`} style={{ color: p.color, background: p.bg }}><i style={{ background: p.color }} />{p.short}</span> : null; })}
+    </span>
+  );
+}
+PubTags.propTypes = { row: PropTypes.object, small: PropTypes.bool };
+
+export function PubPicker({ value = [], onChange, suggest }) {
+  const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  const sug = (suggest || []).filter((x) => !value.includes(x));
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {PUBLICOS.map((p) => (
+          <button type="button" key={p.id} className={`pub-pick ${value.includes(p.id) ? "on" : ""}`} style={{ "--c": p.color, "--bg": p.bg }} onClick={() => toggle(p.id)}>
+            <i />{p.label}
+          </button>
+        ))}
+      </div>
+      {sug.length > 0 && (
+        <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => onChange([...value, ...sug])}>
+          <Wand2 size={14} /> Sugerido por el texto: {sug.map((x) => publico(x)?.short).join(", ")}
+        </button>
+      )}
+    </div>
+  );
+}
+PubPicker.propTypes = { value: PropTypes.array, onChange: PropTypes.func, suggest: PropTypes.array };
+
+function FilterBar({ acciones, metas, pub, setPub, q, setQ, est, setEst, view, setView, canEdit, onAuto, shown }) {
+  const count = (f) => acciones.filter((a) => matchPublico(a, f)).length + metas.filter((m) => matchPublico(m, f)).length;
+  const sin = acciones.filter((a) => !publicosDe(a).length).length;
+  const scoped = acciones.filter((a) => matchPublico(a, pub));
+  const done = scoped.filter((a) => a.Estado === "hecha").length;
+  const opts = [{ id: "all", label: "Todos", n: acciones.length + metas.length }, ...PUBLICOS.map((p) => ({ id: p.id, label: p.short, n: count(p.id), color: p.color })), { id: "sin", label: "Sin público", n: count("sin") }];
+  return (
+    <div className="phva-filter glass">
+      <div className="pub-filter" role="tablist" aria-label="Filtrar por público">
+        {opts.map((o) => (
+          <button key={o.id} role="tab" aria-selected={pub === o.id} className={pub === o.id ? "on" : ""} onClick={() => setPub(o.id)} style={o.color ? { "--c": o.color } : undefined}>
+            {o.color && <i />}{o.label}<b>{o.n}</b>
+          </button>
+        ))}
+      </div>
+      <div className="row wrap" style={{ gap: 10 }}>
+        <label className="search-mini grow" style={{ minWidth: 200 }}><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar acción o programa…" />{q && <button onClick={() => setQ("")} aria-label="Limpiar"><X size={13} /></button>}</label>
+        <select className="input" style={{ width: "auto", minHeight: 38, padding: "6px 10px" }} value={est} onChange={(e) => setEst(e.target.value)}>
+          <option value="all">Todos los estados</option><option value="pendiente">Pendientes</option><option value="en_curso">En curso</option><option value="hecha">Hechas</option><option value="vencida">Vencidas</option>
+        </select>
+        <Seg small value={view} onChange={setView} options={[{ id: "fases", label: "Por fase", icon: <Columns3 size={14} /> }, { id: "lista", label: "Lista", icon: <ListTree size={14} /> }]} />
+        {canEdit && sin > 0 && <button className="btn soft sm" onClick={onAuto} title="Asigna público según las palabras de cada acción"><Wand2 size={14} /> Clasificar {sin} sin público</button>}
+      </div>
+      <div className="muted small">
+        {pub === "all" && !q && est === "all" ? `${acciones.length} acciones · ${metas.length} metas` : `Mostrando ${shown} acciones`}
+        {scoped.length > 0 && <> · <b>{Math.round((done / scoped.length) * 100)}%</b> hechas{pub !== "all" && pub !== "sin" ? ` para ${publico(pub)?.label.toLowerCase()}` : ""}</>}
+      </div>
+    </div>
+  );
+}
+FilterBar.propTypes = { acciones: PropTypes.array, metas: PropTypes.array, pub: PropTypes.string, setPub: PropTypes.func, q: PropTypes.string, setQ: PropTypes.func, est: PropTypes.string, setEst: PropTypes.func, view: PropTypes.string, setView: PropTypes.func, canEdit: PropTypes.bool, onAuto: PropTypes.func, shown: PropTypes.number };
+
+function autoClasificar(acciones, saveMany) {
+  const rows = acciones.filter((a) => !publicosDe(a).length).map((a) => ({ Id: a.Id, Publico: guessPublico(`${a.Descripcion} ${a.Linea || ""}`) })).filter((r) => r.Publico.length);
+  const pend = acciones.filter((a) => !publicosDe(a).length).length;
+  if (!rows.length) return toast("No encontré palabras clave para clasificarlas. Ábrelas y elige el público.", "info");
+  if (!window.confirm(`Voy a asignar público a ${rows.length} de ${pend} acciones según su texto (padres → Familias, docentes/laboral → Colaboradores, estudiantes/SEL → Estudiantes…).\n\nDespués puedes corregir cualquiera abriéndola. ¿Continuar?`)) return;
+  saveMany("PHVA_Acciones", rows, { okMsg: `${rows.length} acciones clasificadas ✦ revisa las que queden «Sin público»` });
+}
+
+const ESTADO_LBL = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha" };
+function AccionesLista({ acciones, groupBy, setGroupBy, canAccion, onToggle, onOpen }) {
+  const { data } = useApp();
+  const groups = useMemo(() => {
+    const m = new Map();
+    const add = (k, label, color, a) => { if (!m.has(k)) m.set(k, { k, label, color, items: [] }); m.get(k).items.push(a); };
+    const sorted = [...acciones].sort((a, b) => String(a.Fecha_Limite || "9999").localeCompare(String(b.Fecha_Limite || "9999")));
+    sorted.forEach((a) => {
+      if (groupBy === "fase") { const f = FASES.find((x) => x.id === a.Fase) || FASES[0]; add(f.id, `${f.id} · ${f.label}`, f.color, a); }
+      else if (groupBy === "mes") { const k = a.Fecha_Limite ? a.Fecha_Limite.slice(0, 7) : "zz"; add(k, a.Fecha_Limite ? `${MESES[parseYmd(a.Fecha_Limite).getMonth()]} ${a.Fecha_Limite.slice(0, 4)}` : "Sin fecha", "var(--indigo)", a); }
+      else if (groupBy === "linea") add(a.Linea || "~", a.Linea || "Sin programa / línea", "var(--terra)", a);
+      else { const ids = publicosDe(a); if (!ids.length) add("~", "Sin público", "var(--faint)", a); ids.forEach((id) => { const p = publico(id); if (p) add(id, p.label, p.color, a); }); }
+    });
+    const order = groupBy === "publico" ? [...PUBLICOS.map((p) => p.id), "~"] : null;
+    return [...m.values()].sort((x, y) => (order ? order.indexOf(x.k) - order.indexOf(y.k) : String(x.k).localeCompare(String(y.k))));
+  }, [acciones, groupBy]);
+
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h3>Acciones</h3>
+        <div className="row" style={{ gap: 8 }}><span className="muted small">Agrupar por</span>
+          <Seg small value={groupBy} onChange={setGroupBy} options={[{ id: "publico", label: "Público" }, { id: "fase", label: "Fase" }, { id: "mes", label: "Mes" }, { id: "linea", label: "Programa" }]} />
+        </div>
+      </div>
+      {!acciones.length ? <Empty icon={<ListTree />} title="Nada con este filtro" text="Cambia el público, el estado o la búsqueda." /> : (
+        <div className="mtable-wrap">
+          <table className="mtable acc-table">
+            <thead><tr><th style={{ width: 34 }} /><th>Acción</th><th>Fase</th><th>Público</th><th>Responsable</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <tbody>
+              {groups.map((g) => [
+                <tr key={`g${g.k}`} className="grp"><td colSpan={7}><span className="grp-mark" style={{ background: g.color }} />{g.label} <span className="muted small">· {g.items.length} · {g.items.filter((a) => a.Estado === "hecha").length} hechas</span></td></tr>,
+                ...g.items.map((a) => {
+                  const f = FASES.find((x) => x.id === a.Fase) || FASES[0];
+                  const late = a.Estado !== "hecha" && a.Fecha_Limite && a.Fecha_Limite < today();
+                  return (
+                    <tr key={`${g.k}-${a.Id}`} className={`item ${a.Estado === "hecha" ? "done-row" : ""}`} onClick={() => canAccion(a) && onOpen(a)}>
+                      <td onClick={(e) => e.stopPropagation()}><input type="checkbox" className="acc-check" checked={a.Estado === "hecha"} disabled={!canAccion(a)} onChange={() => onToggle(a)} aria-label="Hecha" /></td>
+                      <td><div className="acc-desc">{a.Descripcion}</div>{a.Linea && <span className="linea-tag">{a.Linea}</span>}</td>
+                      <td><span className="fase-letter" style={{ width: 26, height: 26, fontSize: 13, borderRadius: 8, background: f.color }}>{f.id}</span></td>
+                      <td><PubTags row={{ Publico: a.Publico }} small /></td>
+                      <td className="small">{a.Responsable_Id ? userById(data, a.Responsable_Id)?.Nombre?.split(" ")[0] : "—"}</td>
+                      <td className={`small ${late ? "due late" : "muted"}`} style={{ whiteSpace: "nowrap" }}>{a.Fecha_Limite ? fmtDay(a.Fecha_Limite) : "—"}</td>
+                      <td><span className={`chip est-${a.Estado || "pendiente"}`}>{ESTADO_LBL[a.Estado] || "Pendiente"}</span></td>
+                    </tr>
+                  );
+                }),
+              ])}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+AccionesLista.propTypes = { acciones: PropTypes.array, groupBy: PropTypes.string, setGroupBy: PropTypes.func, canAccion: PropTypes.func, onToggle: PropTypes.func, onOpen: PropTypes.func };
 
 /* =================== hojas =================== */
 export function PlanSheet({ plan, onClose, onCreated, onDeleted }) {
@@ -304,6 +454,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
               <select value={d.Frecuencia || "periodo"} onChange={(e) => set("Frecuencia", e.target.value)}>{FRECUENCIAS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select>
             </Field>
             <Field label="Peso en el plan" hint="1 = normal, 2 = doble importancia"><input type="number" min="1" max="10" value={d.Peso ?? 1} onChange={(e) => set("Peso", e.target.value)} /></Field>
+            <Field label="¿Para quién es esta meta?" full><PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(`${d.Meta || ""} ${d.Indicador || ""}`)} /></Field>
             <Field label="Responsable de medir" full><PeoplePicker single users={data.users} value={d.Responsable_Id ? [d.Responsable_Id] : []} onChange={(v) => set("Responsable_Id", v[0] || "")} /></Field>
           </div>
         </fieldset>
@@ -339,6 +490,7 @@ function AccionSheet({ accion, canEdit, onClose }) {
   const [d, setD] = useState(accion);
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
   const metas = (data.metas || []).filter((m) => m.Plan_Id === accion.Plan_Id);
+  const lineas = [...new Set((data.acciones || []).map((a) => a.Linea).filter(Boolean))].sort();
   const submit = () => {
     if (!d.Descripcion?.trim()) return toast("Describe la acción.", "error");
     save("PHVA_Acciones", { ...d, Descripcion: d.Descripcion.trim() });
@@ -355,6 +507,13 @@ function AccionSheet({ accion, canEdit, onClose }) {
           <select value={d.Estado || "pendiente"} onChange={(e) => set("Estado", e.target.value)}><option value="pendiente">Pendiente</option><option value="en_curso">En curso</option><option value="hecha">Hecha</option></select>
         </Field>
         <Field label="Fecha límite"><input type="date" value={d.Fecha_Limite || ""} onChange={(e) => set("Fecha_Limite", e.target.value)} /></Field>
+        <Field label="¿Para quién es?" full hint="Puedes elegir varios públicos">
+          <PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(`${d.Descripcion || ""} ${d.Linea || ""}`)} />
+        </Field>
+        <Field label="Programa / línea (opcional)" full hint="Agrupa acciones de un mismo programa: Escuela de Padres, CREAR TE CUIDA…">
+          <input list="lineas-phva" value={d.Linea || ""} onChange={(e) => set("Linea", e.target.value)} placeholder="Ej. Escuela de Padres" />
+          <datalist id="lineas-phva">{lineas.map((l) => <option key={l} value={l} />)}</datalist>
+        </Field>
         <Field label="Meta relacionada (opcional)" full>
           <select value={d.Meta_Id || ""} onChange={(e) => set("Meta_Id", e.target.value)}><option value="">—</option>{metas.map((m) => <option key={m.Id} value={m.Id}>{m.Indicador || m.Meta}</option>)}</select>
         </Field>

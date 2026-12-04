@@ -108,3 +108,35 @@ export const fmtNum = (v, unidad) => {
   if (unidad === "$") return `$ ${s}`;
   return unidad && unidad !== "#" ? `${s} ${unidad}` : s;
 };
+
+/* =====================================================================
+   PÚBLICOS: a quién va dirigida cada acción / meta
+   ===================================================================== */
+export const PUBLICOS = [
+  { id: "estudiantes", label: "Estudiantes", short: "Estudiantes", color: "#0f9483", bg: "rgba(15,148,131,.12)" },
+  { id: "familias", label: "Padres y familias", short: "Familias", color: "#c0582f", bg: "rgba(208,104,63,.13)" },
+  { id: "colaboradores", label: "Docentes y colaboradores", short: "Colaboradores", color: "#3b5ba5", bg: "rgba(59,91,165,.12)" },
+  { id: "directivos", label: "Directivos", short: "Directivos", color: "#8a4ba8", bg: "rgba(155,89,182,.13)" },
+  { id: "comunidad", label: "Toda la comunidad", short: "Comunidad", color: "#9a6c12", bg: "rgba(194,138,30,.15)" },
+];
+export const publico = (id) => PUBLICOS.find((p) => p.id === id);
+const asList = (v) => (Array.isArray(v) ? v : String(v || "").split(",")).map((x) => String(x).trim()).filter(Boolean);
+export const publicosDe = (row) => asList(row?.Publico);
+
+/* palabras clave para sugerir el público a partir del texto */
+const KEYS = {
+  familias: ["padre", "madre", "familia", "acudiente", "crianza", "hogar", "en casa", "parental"],
+  estudiantes: ["estudiante", "alumno", "niño", "niña", "jóvenes", "joven", "socioemocional", "convivencia escolar", "grado", "curso"],
+  colaboradores: ["docente", "colaborador", "laboral", "trabajador", "psicosocial", "funcionario", "personal", "capacitación", "desempeño", "habilidades blandas", "dependencia"],
+  directivos: ["directiv", "rectoría", "consejo directivo", "coordinador"],
+  comunidad: ["comunidad", "integración institucional", "institucional", "todos"],
+};
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export function guessPublico(text) {
+  const t = " " + norm(text) + " ";
+  const out = Object.keys(KEYS).filter((k) => KEYS[k].some((w) => t.includes(norm(w))));
+  // "comunidad" solo si no hay un público más específico
+  return out.length > 1 ? out.filter((x) => x !== "comunidad") : out;
+}
+/* ¿la fila pasa el filtro de público? ('all' | 'sin' | id) */
+export const matchPublico = (row, f) => (f === "all" ? true : f === "sin" ? publicosDe(row).length === 0 : publicosDe(row).includes(f));

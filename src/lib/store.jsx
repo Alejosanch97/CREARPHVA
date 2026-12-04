@@ -207,6 +207,18 @@ export function AppDataProvider({ children }) {
     return full.Id;
   }, [mutate]);
 
+  /** guarda varias filas de la misma tabla en UNA llamada (cambios parciales por Id) */
+  const saveMany = useCallback((table, rows, opts = {}) => {
+    const key = TABLE_KEY[table];
+    if (!rows.length) return;
+    const byId = new Map(rows.map((r) => [r.Id, r]));
+    const now = new Date().toISOString();
+    mutate("save_many", { table, rows }, {
+      apply: (d) => ({ ...d, [key]: (d[key] || []).map((x) => (byId.has(x.Id) ? { ...x, ...byId.get(x.Id), Actualizado: now } : x)) }),
+      okMsg: opts.okMsg,
+    }).catch(() => {});
+  }, [mutate]);
+
   const remove = useCallback((table, id, opts = {}) => {
     const key = TABLE_KEY[table];
     return mutate("delete", { table, id }, {
@@ -306,9 +318,9 @@ export function AppDataProvider({ children }) {
   }, [msgs, reads, meId]);
 
   const value = useMemo(() => ({
-    data, msgs, loading, error, load, mutate, commit, save, remove, comment, send, retryMsg, markRead, readNotifs, setActiveChat, loadOlder, unread, reads,
+    data, msgs, loading, error, load, mutate, commit, save, saveMany, remove, comment, send, retryMsg, markRead, readNotifs, setActiveChat, loadOlder, unread, reads,
     me: data?.me || getSession()?.user || null,
-  }), [data, msgs, loading, error, load, mutate, commit, save, remove, comment, send, retryMsg, markRead, readNotifs, setActiveChat, loadOlder, unread, reads]);
+  }), [data, msgs, loading, error, load, mutate, commit, save, saveMany, remove, comment, send, retryMsg, markRead, readNotifs, setActiveChat, loadOlder, unread, reads]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
