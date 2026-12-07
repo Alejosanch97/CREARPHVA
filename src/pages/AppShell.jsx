@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, KanbanSquare, CalendarDays, MessagesSquare, Target, UsersRound, Settings, BellRing, CheckCheck } from "lucide-react";
+import { LayoutDashboard, KanbanSquare, CalendarDays, MessagesSquare, Target, Grid2x2, UsersRound, Settings, BellRing, CheckCheck } from "lucide-react";
 import { AppDataProvider, useApp } from "../lib/store";
 import { getSession } from "../lib/api";
 import { ensureSubscribed } from "../lib/push";
@@ -24,6 +24,7 @@ const NAV = [
   { to: "/app/cronograma", icon: CalendarDays, label: "Cronograma" },
   { to: "/app/mensajes", icon: MessagesSquare, label: "Mensajes", badge: "msgs" },
   { to: "/app/phva", icon: Target, label: "PHVA" },
+  { to: "/app/dofa", icon: Grid2x2, label: "DOFA" },
   { to: "/app/equipo", icon: UsersRound, label: "Equipo" },
   { to: "/app/ajustes", icon: Settings, label: "Ajustes" },
 ];

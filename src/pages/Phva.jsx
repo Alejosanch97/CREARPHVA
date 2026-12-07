@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
-import { Plus, Target, UsersRound, Building2, Star, AlertTriangle, CalendarX2, TrendingUp, Trophy } from "lucide-react";
+import { Plus, Target, UsersRound, Building2, Star, AlertTriangle, CalendarX2, TrendingUp, Trophy, Grid2x2 } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import { useApp, userById, isAdmin, isLeader } from "../lib/store";
@@ -42,7 +42,7 @@ export default function Phva() {
 
   return (
     <div className="page">
-      <PageHead eyebrow="Planear · Hacer · Verificar · Actuar" title="PHVA" actions={<button className="btn primary" onClick={() => setSheet({})}><Plus size={16} /> <span>Nuevo plan</span></button>} />
+      <PageHead eyebrow="Planear · Hacer · Verificar · Actuar" title="PHVA" actions={<><button className="btn soft dofa-link" onClick={() => nav("/app/dofa")}><Grid2x2 size={16} /> <span>DOFA</span></button><button className="btn primary" onClick={() => setSheet({})}><Plus size={16} /> <span>Nuevo plan</span></button></>} />
       <Seg value={tab} onChange={setTab} options={[
         { id: "mine", label: "Mi PHVA", icon: <Target size={14} />, count: mine.length },
         { id: "group", label: "Evaluación grupal", icon: <UsersRound size={14} /> },

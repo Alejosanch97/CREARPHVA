@@ -856,3 +856,148 @@ body { background: var(--paper); }
 .hint-cal svg { vertical-align: -2px; margin-right: 6px; }
 .phva-chip { background: rgba(180, 71, 94, 0.1); color: #8a3346; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 720px) { .fecha-row { grid-template-columns: 28px 1fr 34px; } .fecha-row .check { grid-column: 2; } }
+
+/* =====================================================================
+   DOFA
+   ===================================================================== */
+.dofa-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.dofa-owner { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; text-align: left; padding: 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--shadow); transition: transform 0.18s, box-shadow 0.2s, background 0.2s; }
+.dofa-owner:hover { transform: translateY(-2px); }
+.dofa-owner .who { font-weight: 650; font-size: 14.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dofa-owner .who em { font-style: normal; font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: #f0b34a; color: #2a1d05; }
+.dofa-owner .rol { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dofa-owner .tt { font-family: var(--display); font-size: 15.5px; font-weight: 600; line-height: 1.2; min-height: 2.4em; }
+.dofa-owner .nums, .nums { display: flex; justify-content: space-between; font: 500 11px var(--mono); }
+.dofa-owner.on { background: var(--ink); color: #f3ede3; border-color: var(--ink); box-shadow: 0 18px 34px -18px rgba(29, 35, 64, 0.8); }
+.dofa-owner.on .rol { color: rgba(243, 237, 227, 0.6); }
+.dofa-owner.on .nums span { filter: brightness(1.6) saturate(0.8); }
+.dofa-ini { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 14px var(--display); color: #f3ede3; background: linear-gradient(140deg, var(--ink), var(--indigo)); }
+.dofa-ini.big { width: 52px; height: 52px; font-size: 18px; }
+.dofa-owner.on .dofa-ini { background: rgba(255, 255, 255, 0.14); }
+.dofa-mini { display: flex; gap: 2px; border-radius: 99px; overflow: hidden; background: rgba(29, 35, 64, 0.06); }
+.dofa-mini i { display: block; height: 100%; transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
+
+.dofa-hero { border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.dofa-hero h2 { font-size: 26px; line-height: 1.12; margin: 2px 0 4px; }
+.dofa-hero .eyebrow { font: 600 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.dofa-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.dofa-tile { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "ic n" "l l" "v v"; align-items: center; gap: 2px 10px; text-align: left; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--c) 9%, white); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); transition: transform 0.18s, opacity 0.2s, box-shadow 0.2s; overflow: hidden; }
+.dofa-tile::after { content: ""; position: absolute; right: -18px; bottom: -18px; width: 70px; height: 70px; border-radius: 50%; background: var(--c); opacity: 0.08; }
+.dofa-tile .ic { grid-area: ic; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--c); color: #fff; }
+.dofa-tile .n { grid-area: n; font: 600 32px/1 var(--display); color: var(--c); justify-self: end; }
+.dofa-tile .l { grid-area: l; font-weight: 650; margin-top: 8px; }
+.dofa-tile .v { grid-area: v; font: 500 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -18px var(--c); }
+.dofa-tile.off { opacity: 0.38; }
+.dofa-tile.sel { box-shadow: 0 0 0 2px var(--c), 0 14px 26px -18px var(--c); }
+.dofa-balance { display: flex; gap: 6px; }
+.dofa-balance > div { min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.dofa-balance i { height: 10px; border-radius: 99px; display: block; }
+.dofa-balance b { font: 600 15px var(--display); }
+.dofa-balance span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dofa-tools { position: static; border-radius: 20px; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dofa-tools .search-mini { min-width: 240px; height: 40px; }
+.dofa-tools .search-mini button { color: var(--muted); display: grid; }
+.dofa-tools .dice:hover svg { animation: dice-roll 0.6s ease; }
+@keyframes dice-roll { 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg); } }
+.dofa-secs { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.dofa-secs::-webkit-scrollbar { display: none; }
+.dofa-secs button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; font-weight: 550; background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+.dofa-secs button b { font: 600 11px var(--mono); color: var(--muted); }
+.dofa-secs button i { font: 600 10.5px var(--mono); font-style: normal; padding: 1px 6px; border-radius: 6px; background: rgba(29, 35, 64, 0.07); }
+.dofa-secs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.dofa-secs button.on b, .dofa-secs button.on i { color: #fff; background: rgba(255, 255, 255, 0.16); }
+.dofa-secs button:disabled { opacity: 0.35; }
+.link { color: var(--indigo); font-weight: 600; text-decoration: underline; }
+
+.dofa-group { display: flex; align-items: center; gap: 8px; margin: 10px 2px -4px; font: 600 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dofa-sec { padding: 16px; animation: dofa-in 0.4s both; }
+.dofa-sec-h { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.dofa-sec-h .code { flex: none; min-width: 40px; height: 32px; padding: 0 8px; border-radius: 10px; display: grid; place-items: center; font: 700 13px var(--mono); color: #f3ede3; background: var(--ink); }
+.dofa-sec-h h4 { font: 600 18px/1.25 var(--display); letter-spacing: -0.01em; margin: 4px 0 0; }
+.dofa-sec-h h4.q { font-size: 16.5px; font-style: italic; font-weight: 500; }
+.dofa-sec-h .pills { display: flex; gap: 4px; flex: none; margin-top: 4px; }
+.dofa-sec-h .pills span { display: inline-flex; align-items: baseline; gap: 1px; font: 700 12px var(--mono); color: var(--c); padding: 3px 7px; border-radius: 8px; background: color-mix(in srgb, var(--c) 10%, white); }
+.dofa-sec-h .pills small { font-size: 9px; opacity: 0.7; }
+.dofa-info { display: grid; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; background: rgba(29, 35, 64, 0.04); border: 1px dashed var(--line-strong); font-size: 13.5px; animation: dofa-in 0.25s both; }
+.dofa-info .eyebrow { display: block; font: 600 10.5px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.dofa-info p { margin: 4px 0; line-height: 1.45; }
+.dofa-info p svg { vertical-align: -2px; color: var(--faint); }
+.dofa-info ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.dofa-grid { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; }
+.dofa-q { border-radius: 16px; padding: 12px; background: color-mix(in srgb, var(--c) 5%, rgba(255, 255, 255, 0.82)); border: 1px solid color-mix(in srgb, var(--c) 18%, transparent); border-top: 3px solid var(--c); min-width: 0; }
+.qh { display: flex; align-items: center; gap: 7px; color: var(--c); margin-bottom: 8px; }
+.qh b { font-size: 14px; }
+.qh span { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.qh i { margin-left: auto; font: 700 11.5px var(--mono); font-style: normal; color: #fff; background: var(--c); padding: 2px 8px; border-radius: 99px; }
+.dofa-q .none { color: var(--faint); margin: 0; }
+.dofa-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.dofa-item { position: relative; padding: 9px 11px 9px 14px; border-radius: 11px; background: rgba(255, 255, 255, 0.92); font-size: 13.5px; line-height: 1.48; white-space: pre-line; box-shadow: 0 1px 0 rgba(29, 35, 64, 0.04); animation: dofa-in 0.35s both; animation-delay: calc(var(--i) * 35ms); }
+.dofa-item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--c, var(--ink)); opacity: 0.55; }
+.dofa-item .ih { display: block; font-weight: 650; margin-bottom: 2px; color: var(--ink); }
+.dofa-item .ib { color: #2f3552; }
+.dofa-item.act { background: color-mix(in srgb, var(--c) 12%, white); border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); }
+.dofa-item .act-l { display: inline-block; margin-right: 6px; font: 700 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c); }
+.dofa-item mark { background: #ffe08a; color: inherit; border-radius: 3px; padding: 0 1px; }
+.dofa-item.flash { animation: dofa-flash 2.4s ease both; }
+@keyframes dofa-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 15%, 70% { box-shadow: 0 0 0 3px var(--c), 0 16px 30px -14px var(--c); transform: scale(1.015); } }
+@keyframes dofa-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.dofa-more { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--c); padding: 4px 8px; border-radius: 8px; }
+.dofa-more:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+
+.dofa-cols { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 12px; align-items: start; }
+.dofa-col { border-radius: 20px; padding: 10px; background: color-mix(in srgb, var(--c) 6%, rgba(255, 255, 255, 0.7)); border: 1px solid color-mix(in srgb, var(--c) 18%, transparent); }
+.dofa-col header { position: sticky; top: 8px; z-index: 2; display: flex; align-items: center; gap: 7px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--c); color: #fff; }
+.dofa-col header span { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+.dofa-col header i { margin-left: auto; font: 700 12px var(--mono); font-style: normal; background: rgba(255, 255, 255, 0.2); padding: 2px 8px; border-radius: 99px; }
+.dofa-col-sec { margin-bottom: 12px; }
+.dofa-col-sec .cs { font-size: 12px; font-weight: 600; color: var(--muted); margin: 4px 4px 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dofa-col-sec .cs b { font-family: var(--mono); color: var(--c); margin-right: 4px; }
+
+.dofa-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dofa-legend button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.7); }
+.dofa-legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.dofa-legend button.on { background: var(--c); color: #fff; border-color: var(--c); }
+.dofa-legend button.on i { background: #fff; }
+.dofa-cmp { display: grid; gap: 6px; }
+.dofa-cmp-row { display: grid; grid-template-columns: minmax(130px, 240px) 1fr 44px; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 12px; text-align: left; transition: background 0.2s; }
+.dofa-cmp-row:hover, .dofa-cmp-row.on { background: rgba(29, 35, 64, 0.05); }
+.dofa-cmp-row.on .nm { font-weight: 700; }
+.dofa-cmp-row .nm { font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dofa-cmp-row .bar { display: flex; height: 26px; border-radius: 9px; overflow: hidden; gap: 2px; }
+.dofa-cmp-row .bar i { display: grid; place-items: center; font: 600 10.5px var(--mono); font-style: normal; color: #fff; transition: width 0.6s cubic-bezier(.2,.8,.2,1), opacity 0.25s; }
+.dofa-cmp-row .cnt { font: 600 12px var(--mono); color: var(--muted); text-align: right; }
+.dofa-area-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.dofa-area-tabs button { flex: none; height: 34px; padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 600; background: rgba(29, 35, 64, 0.05); color: var(--muted); }
+.dofa-area-tabs button.on { background: var(--ink); color: #fff; }
+.dofa-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dofa-sum-l { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; }
+.dofa-sum-l li::marker { color: var(--c); }
+.dofa-par { margin: 0; font-size: 13.5px; line-height: 1.55; }
+.dofa-acc { border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 20%, transparent); background: color-mix(in srgb, var(--c) 4%, rgba(255, 255, 255, 0.8)); overflow: hidden; }
+.dofa-acc .ah { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 14px; color: var(--c); text-align: left; }
+.dofa-acc .ah span { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dofa-acc .ah i { margin-left: auto; font: 700 11.5px var(--mono); font-style: normal; color: #fff; background: var(--c); padding: 2px 8px; border-radius: 99px; }
+.dofa-acc .chev { transition: transform 0.2s; color: var(--muted); }
+.dofa-acc.open .chev { transform: rotate(180deg); }
+.dofa-acc .dofa-items, .dofa-acc .none { padding: 0 12px 12px; margin: 0; }
+.eyebrow svg { vertical-align: -2px; }
+
+@media (max-width: 1100px) { .dofa-cols { grid-template-columns: repeat(min(var(--n, 4), 2), minmax(0, 1fr)); } .dofa-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .dofa-tiles { grid-template-columns: repeat(2, 1fr); }
+  .dofa-grid, .dofa-cols, .dofa-sum { grid-template-columns: 1fr; }
+  .dofa-hero h2 { font-size: 21px; }
+  .dofa-sec-h { flex-wrap: wrap; }
+  .dofa-sec-h .pills { order: 3; flex-basis: 100%; }
+  .dofa-cmp-row { grid-template-columns: 1fr 36px; }
+  .dofa-cmp-row .bar { grid-column: 1 / -1; grid-row: 2; }
+  .dofa-balance span { font-size: 11px; }
+  .dofa-tools .search-mini { min-width: 0; flex-basis: 100%; }
+}
+.dofa-owner .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dofa-owner .who em { flex: none; }
+/* en celular la barra inferior no tiene DOFA: el botón del PHVA muestra el texto */
+@media (max-width: 720px) { .topbar .btn.dofa-link > span { display: inline; } }
