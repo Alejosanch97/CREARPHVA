@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X, Repeat2, Minus, CalendarPlus } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { Avatar, Bar, Empty, Field, PeoplePicker, Semaforo, Seg, Sheet, Sparkline, Stars, toast } from "../components/ui";
-import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo, PUBLICOS, publico, publicosDe, guessPublico, matchPublico } from "../lib/phva";
+import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo, PUBLICOS, publico, publicosDe, guessPublico, matchPublico, fechasDe, conFechas, toggleVez, toggleTodo, MAX_VECES } from "../lib/phva";
 import { GESTIONES, gestion } from "../config";
 import { fmtDay, timeAgo, today, uid, norm, MESES, parseYmd } from "../lib/util";
 
@@ -58,7 +58,8 @@ export default function PhvaPlan() {
   const grupo = data.grupos.find((x) => x.Id === plan.Grupo_Id);
   const myEval = s.evals.find((e) => e.Evaluador_Id === me.User_Id);
 
-  const toggleAccion = (a) => save("PHVA_Acciones", { ...a, Estado: a.Estado === "hecha" ? "pendiente" : "hecha" });
+  const toggleAccion = (a) => save("PHVA_Acciones", toggleTodo(a));
+  const toggleOcc = (a, i) => save("PHVA_Acciones", toggleVez(a, i));
   const nq = norm(q);
   const accF = s.acciones.filter((a) => matchPublico(a, pub)
     && (est === "all" || (est === "vencida" ? a.Estado !== "hecha" && a.Fecha_Limite && a.Fecha_Limite < today() : (a.Estado || "pendiente") === est))
@@ -68,8 +69,8 @@ export default function PhvaPlan() {
   const exportCsv = () => {
     const rows = [["Meta", "Indicador", "Fórmula", "Unidad", "Línea base", "Meta", "Sentido", "Frecuencia", "Último valor", "Cumplimiento %"]];
     s.metas.forEach((m) => rows.push([m.meta.Meta, m.meta.Indicador, m.meta.Formula, m.meta.Unidad, m.meta.Linea_Base, m.meta.Valor_Meta, m.meta.Sentido, m.meta.Frecuencia, m.valor ?? "", m.pct == null ? "" : m.pct.toFixed(1)]));
-    rows.push([]); rows.push(["Fase", "Acción", "Responsable", "Fecha límite", "Estado"]);
-    s.acciones.forEach((a) => rows.push([a.Fase, a.Descripcion, userById(data, a.Responsable_Id)?.Nombre || "", a.Fecha_Limite, a.Estado]));
+    rows.push([]); rows.push(["Fase", "Acción", "Responsable", "Fecha límite", "Estado", "Veces", "Fechas"]);
+    s.acciones.forEach((a) => rows.push([a.Fase, a.Descripcion, userById(data, a.Responsable_Id)?.Nombre || "", a.Fecha_Limite, a.Estado, fechasDe(a).length, fechasDe(a).map((x) => `${x.f}${x.ok ? " ✓" : ""}`).join(" | ")]));
     const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
     const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = `PHVA - ${plan.Titulo}.csv`; a.click(); URL.revokeObjectURL(url);
@@ -142,6 +143,7 @@ export default function PhvaPlan() {
                           {a.Evidencia && <Link2 size={11} />}
                         </span>
                       </button>
+                      <OccDots a={a} disabled={!canAccion(a)} onToggle={(i) => toggleOcc(a, i)} />
                     </div>
                   );
                 })}
@@ -341,7 +343,7 @@ function AccionesLista({ acciones, groupBy, setGroupBy, canAccion, onToggle, onO
                       <td><span className="fase-letter" style={{ width: 26, height: 26, fontSize: 13, borderRadius: 8, background: f.color }}>{f.id}</span></td>
                       <td><PubTags row={{ Publico: a.Publico }} small /></td>
                       <td className="small">{a.Responsable_Id ? userById(data, a.Responsable_Id)?.Nombre?.split(" ")[0] : "—"}</td>
-                      <td className={`small ${late ? "due late" : "muted"}`} style={{ whiteSpace: "nowrap" }}>{a.Fecha_Limite ? fmtDay(a.Fecha_Limite) : "—"}</td>
+                      <td className={`small ${late ? "due late" : "muted"}`} style={{ whiteSpace: "nowrap" }}>{a.Fecha_Limite ? fmtDay(a.Fecha_Limite) : "—"}{fechasDe(a).length > 1 && <span className="occ-count">{fechasDe(a).filter((x) => x.ok).length}/{fechasDe(a).length}</span>}</td>
                       <td><span className={`chip est-${a.Estado || "pendiente"}`}>{ESTADO_LBL[a.Estado] || "Pendiente"}</span></td>
                     </tr>
                   );
@@ -484,16 +486,42 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
 }
 MetaSheet.propTypes = { meta: PropTypes.object, plan: PropTypes.object, canEdit: PropTypes.bool, canStructure: PropTypes.bool, onClose: PropTypes.func };
 
+/* puntitos de cada vez: clic = marcar esa fecha */
+function OccDots({ a, disabled, onToggle }) {
+  const fs = fechasDe(a);
+  if (fs.length < 2) return null;
+  return (
+    <div className="occ-dots" title={`${fs.filter((x) => x.ok).length} de ${fs.length} veces`}>
+      {fs.map((x, i) => (
+        <button type="button" key={i} className={x.ok ? "ok" : x.f && x.f < today() ? "late" : ""} disabled={disabled} onClick={() => onToggle(i)}
+          title={`${i + 1}ª vez${x.f ? ` · ${fmtDay(x.f)}` : ""}${x.ok ? " · hecha" : ""}`} aria-label={`Vez ${i + 1}`}>{x.ok ? "✓" : i + 1}</button>
+      ))}
+    </div>
+  );
+}
+OccDots.propTypes = { a: PropTypes.object, disabled: PropTypes.bool, onToggle: PropTypes.func };
+
 function AccionSheet({ accion, canEdit, onClose }) {
-  const { data, save, remove } = useApp();
+  const { data, me, save, remove } = useApp();
   const isNew = !accion.Id;
   const [d, setD] = useState(accion);
+  const [fechas, setFechas] = useState(() => fechasDe(accion));
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
+  const veces = fechas.length;
+  const setVeces = (n) => {
+    n = Math.max(1, Math.min(MAX_VECES, Number(n) || 1));
+    setFechas((fs) => (n <= fs.length ? fs.slice(0, n) : [...fs, ...Array.from({ length: n - fs.length }, () => ({ f: "", ok: false }))]));
+  };
+  const setFecha = (i, k, v) => setFechas((fs) => fs.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const metas = (data.metas || []).filter((m) => m.Plan_Id === accion.Plan_Id);
   const lineas = [...new Set((data.acciones || []).map((a) => a.Linea).filter(Boolean))].sort();
   const submit = () => {
     if (!d.Descripcion?.trim()) return toast("Describe la acción.", "error");
-    save("PHVA_Acciones", { ...d, Descripcion: d.Descripcion.trim() });
+    // con 1 sola vez el check sale del estado; con varias, de cada fecha
+    const fs = veces === 1 ? [{ f: fechas[0].f, ok: d.Estado === "hecha" }] : fechas;
+    const row = conFechas({ ...d, Descripcion: d.Descripcion.trim() }, fs);
+    if (veces === 1 && d.Estado === "en_curso") row.Estado = "en_curso";
+    save("PHVA_Acciones", row, { okMsg: d.Fase === "H" && fs.some((x) => x.f) && (d.Responsable_Id || me.User_Id) === me.User_Id ? "Guardada · ya está en tu cronograma personal 🗓️" : undefined });
     onClose();
   };
   const f = FASES.find((x) => x.id === d.Fase);
@@ -503,10 +531,39 @@ function AccionSheet({ accion, canEdit, onClose }) {
       <div className="form">
         <Field label="Fase" full><Seg value={d.Fase} onChange={(v) => set("Fase", v)} options={FASES.map((x) => ({ id: x.id, label: `${x.id} · ${x.label}` }))} /></Field>
         <Field label="Acción" full><textarea value={d.Descripcion || ""} onChange={(e) => set("Descripcion", e.target.value)} placeholder="¿Qué se hace exactamente?" autoFocus={isNew} /></Field>
-        <Field label="Estado">
-          <select value={d.Estado || "pendiente"} onChange={(e) => set("Estado", e.target.value)}><option value="pendiente">Pendiente</option><option value="en_curso">En curso</option><option value="hecha">Hecha</option></select>
+        <Field label="¿Cuántas veces se hace o se evalúa?" full hint={veces > 1 ? "Marca cada fecha cuando la cumplas: la acción queda «Hecha» al completar todas." : "Si se repite (ej. se evalúa 2 veces al año), sube el número y aparecen más fechas."}>
+          <div className="veces">
+            <div className="stepper">
+              <button type="button" onClick={() => setVeces(veces - 1)} disabled={veces <= 1} aria-label="Menos"><Minus size={15} /></button>
+              <b><Repeat2 size={15} /> {veces} {veces === 1 ? "vez" : "veces"}</b>
+              <button type="button" onClick={() => setVeces(veces + 1)} disabled={veces >= MAX_VECES} aria-label="Más"><Plus size={15} /></button>
+            </div>
+            <div className="veces-quick">{[1, 2, 3, 4].map((n) => <button type="button" key={n} className={veces === n ? "on" : ""} onClick={() => setVeces(n)}>{n}</button>)}</div>
+          </div>
         </Field>
-        <Field label="Fecha límite"><input type="date" value={d.Fecha_Limite || ""} onChange={(e) => set("Fecha_Limite", e.target.value)} /></Field>
+        {veces === 1 ? (
+          <>
+            <Field label="Estado">
+              <select value={d.Estado || "pendiente"} onChange={(e) => set("Estado", e.target.value)}><option value="pendiente">Pendiente</option><option value="en_curso">En curso</option><option value="hecha">Hecha</option></select>
+            </Field>
+            <Field label="Fecha límite"><input type="date" value={fechas[0].f || ""} onChange={(e) => setFecha(0, "f", e.target.value)} /></Field>
+          </>
+        ) : (
+          <Field label={`Fechas · ${fechas.filter((x) => x.ok).length} de ${veces} hechas`} full>
+            <div className="fechas-list">
+              {fechas.map((x, i) => (
+                <div key={i} className={`fecha-row ${x.ok ? "ok" : ""}`}>
+                  <span className="n">{i + 1}ª</span>
+                  <input type="date" value={x.f} onChange={(e) => setFecha(i, "f", e.target.value)} />
+                  <label className="check"><input type="checkbox" checked={x.ok} onChange={(e) => setFecha(i, "ok", e.target.checked)} /> Hecha</label>
+                  <button type="button" className="icon-btn" onClick={() => setFechas((fs) => fs.filter((_, j) => j !== i))} aria-label="Quitar fecha"><X size={15} /></button>
+                </div>
+              ))}
+              {veces < MAX_VECES && <button type="button" className="add-inline" onClick={() => setVeces(veces + 1)}><CalendarPlus size={14} /> Agregar otra fecha</button>}
+            </div>
+          </Field>
+        )}
+        {d.Fase === "H" && <p className="hint-cal full"><CalendarClock size={14} /> Las acciones en <b>Hacer</b> aparecen en el cronograma <b>personal</b> del responsable, una por cada fecha.</p>}
         <Field label="¿Para quién es?" full hint="Puedes elegir varios públicos">
           <PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(`${d.Descripcion || ""} ${d.Linea || ""}`)} />
         </Field>

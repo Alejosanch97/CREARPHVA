@@ -140,3 +140,38 @@ export function guessPublico(text) {
 }
 /* ¿la fila pasa el filtro de público? ('all' | 'sin' | id) */
 export const matchPublico = (row, f) => (f === "all" ? true : f === "sin" ? publicosDe(row).length === 0 : publicosDe(row).includes(f));
+
+/* =====================================================================
+   FECHAS MÚLTIPLES de una acción (se hace / se evalúa varias veces)
+   Fechas_JSON = [{ f: "2027-03-10", ok: false }, …]
+   Fecha_Limite = próxima fecha pendiente (o la última si todo está hecho)
+   ===================================================================== */
+export const MAX_VECES = 12;
+export function fechasDe(a) {
+  const arr = Array.isArray(a?.Fechas_JSON) ? a.Fechas_JSON : [];
+  if (arr.length) return arr.map((x) => ({ f: String(x?.f || ""), ok: !!x?.ok }));
+  return [{ f: a?.Fecha_Limite || "", ok: a?.Estado === "hecha" }];
+}
+/* devuelve la fila con Fechas_JSON, Veces, Fecha_Limite y Estado sincronizados */
+export function conFechas(a, fechas) {
+  const list = fechas.slice(0, MAX_VECES).map((x) => ({ f: String(x.f || ""), ok: !!x.ok }));
+  const n = list.length || 1;
+  const done = list.filter((x) => x.ok).length;
+  const dated = list.filter((x) => x.f).sort((x, y) => x.f.localeCompare(y.f));
+  const next = dated.find((x) => !x.ok);
+  let Estado = a.Estado || "pendiente";
+  if (done === n) Estado = "hecha";
+  else if (done > 0) Estado = "en_curso";
+  else if (Estado === "hecha") Estado = "pendiente";
+  return {
+    ...a,
+    Fechas_JSON: n > 1 ? list : [],
+    Veces: n,
+    Fecha_Limite: next ? next.f : dated.length ? dated[dated.length - 1].f : "",
+    Estado,
+  };
+}
+/* marca / desmarca una de las veces */
+export const toggleVez = (a, i) => conFechas(a, fechasDe(a).map((x, j) => (j === i ? { ...x, ok: !x.ok } : x)));
+/* marca / desmarca TODA la acción */
+export const toggleTodo = (a) => { const all = a.Estado !== "hecha"; return conFechas({ ...a, Estado: all ? "hecha" : "pendiente" }, fechasDe(a).map((x) => ({ ...x, ok: all }))); };

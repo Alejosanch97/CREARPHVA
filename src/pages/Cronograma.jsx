@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, CalendarDays, Trash2, MapPin, Clock, Globe2, Lock, Users, CheckCircle2 } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Plus, CalendarDays, Trash2, MapPin, Clock, Globe2, Lock, Users, CheckCircle2, Target } from "lucide-react";
 import PageHead from "../components/PageHead";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { AvatarStack, Empty, Field, PeoplePicker, Seg, Sheet, toast } from "../components/ui";
+import { fechasDe, toggleVez } from "../lib/phva";
 import { today, ymd, parseYmd, MESES, fmtLong, h12, list, truthy, addDays, fmtDay } from "../lib/util";
 
 export const CATEGORIAS = [
@@ -14,7 +15,31 @@ export const CATEGORIAS = [
   { id: "evento", label: "Evento", color: "#9b59b6" },
   { id: "administrativa", label: "Administrativa", color: "#c28a1e" },
   { id: "personal", label: "Personal", color: "#5d6380" },
+  { id: "phva", label: "PHVA · Hacer", color: "#b4475e" },
 ];
+const CAT_FORM = CATEGORIAS.filter((c) => c.id !== "phva"); // la categoría PHVA la pone la app sola
+
+/* acciones del PHVA en fase «Hacer» → entradas personales del responsable (una por cada fecha) */
+function phvaEventos(data, myId) {
+  const planes = {}; (data.planes || []).forEach((p) => { planes[p.Id] = p; });
+  const out = [];
+  (data.acciones || []).forEach((a) => {
+    if (a.Fase !== "H") return;
+    const pl = planes[a.Plan_Id];
+    const mine = a.Responsable_Id ? a.Responsable_Id === myId : pl && pl.Owner_Id === myId;
+    if (!mine) return;
+    const fs = fechasDe(a);
+    fs.forEach((x, i) => {
+      if (!x.f) return;
+      out.push({
+        Id: `phva-${a.Id}-${i}`, Titulo: `${a.Descripcion}${fs.length > 1 ? ` (${i + 1}/${fs.length})` : ""}`,
+        Fecha: x.f, Tipo: "personal", Publica: false, Categoria: "phva", Hecha: x.ok, Owner_Id: myId, Responsables: [],
+        Lugar: a.Linea || "", _phva: { accion: a, idx: i, plan: pl },
+      });
+    });
+  });
+  return out;
+}
 const cat = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS[0];
 const DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -29,13 +54,17 @@ export default function Cronograma() {
   const [filter, setFilter] = useState("all");
   const [edit, setEdit] = useState(null);
   const myId = me.User_Id;
+  const nav = useNavigate();
 
-  const acts = useMemo(() => (data.actividades || []).filter((a) => {
+  const phva = useMemo(() => phvaEventos(data, myId), [data.acciones, data.planes, myId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const acts = useMemo(() => [...(data.actividades || []), ...phva].filter((a) => {
     if (filter === "grupal") return a.Tipo === "grupal";
     if (filter === "mine") return a.Tipo !== "grupal" && (a.Owner_Id === myId || list(a.Responsables).includes(myId));
-    if (filter === "public") return a.Tipo !== "grupal" && truthy(a.Publica) && a.Owner_Id !== myId;
+    if (filter === "public") return !a._phva && a.Tipo !== "grupal" && truthy(a.Publica) && a.Owner_Id !== myId;
+    if (filter === "phva") return !!a._phva;
     return true;
-  }), [data.actividades, filter, myId]);
+  }), [data.actividades, phva, filter, myId]);
+  const openEv = (a) => (a._phva ? a._phva.plan && nav(`/app/phva/${a._phva.plan.Id}`) : setEdit(a));
 
   const weeks = useMemo(() => {
     const first = new Date(cursor);
@@ -60,6 +89,7 @@ export default function Cronograma() {
           { id: "grupal", label: "Grupal", icon: <Users size={14} /> },
           { id: "mine", label: "Personal", icon: <Lock size={14} /> },
           { id: "public", label: "Públicas del equipo", icon: <Globe2 size={14} /> },
+          { id: "phva", label: "Mi PHVA", icon: <Target size={14} /> },
         ]} />
         <div className="legend">{CATEGORIAS.map((c) => <span key={c.id}><i style={{ background: c.color }} />{c.label}</span>)}</div>
       </div>
@@ -100,7 +130,7 @@ export default function Cronograma() {
           </div>
           <div className="stack">
             {!selDay.length && <Empty icon={<CalendarDays />} title="Día libre" text="Doble clic en un día del calendario para crear una actividad." />}
-            {selDay.map((a) => <EvItem key={a.Id} a={a} onOpen={() => setEdit(a)} />)}
+            {selDay.map((a) => <EvItem key={a.Id} a={a} onOpen={() => openEv(a)} />)}
           </div>
           {upcoming.length > 0 && (
             <>
@@ -120,6 +150,7 @@ function EvItem({ a, onOpen, showDate }) {
   const { data, me, save } = useApp();
   const c = cat(a.Categoria);
   const can = a.Owner_Id === me.User_Id || isAdmin(me) || list(a.Responsables).includes(me.User_Id);
+  const toggle = () => (a._phva ? save("PHVA_Acciones", toggleVez(a._phva.accion, a._phva.idx), { okMsg: a.Hecha ? "Marcada pendiente" : "¡Hecha! Se marcó también en tu PHVA ✓" }) : save("Actividades", { ...a, Hecha: !truthy(a.Hecha) }));
   return (
     <div className={`ev-item ${truthy(a.Hecha) ? "done" : ""}`} role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
       <span className="bar-v" style={{ background: c.color }} />
@@ -131,14 +162,14 @@ function EvItem({ a, onOpen, showDate }) {
           {a.Lugar && <span className="row" style={{ gap: 3 }}><MapPin size={12} />{a.Lugar}</span>}
         </div>
         <div className="row wrap" style={{ gap: 6 }}>
-          <span className="chip">{a.Tipo === "grupal" ? <><Users size={11} /> Grupal</> : truthy(a.Publica) ? <><Globe2 size={11} /> Pública</> : <><Lock size={11} /> Privada</>}</span>
+          {a._phva ? <span className="chip phva-chip"><Target size={11} /> PHVA{a._phva.plan ? ` · ${a._phva.plan.Titulo}` : ""}</span> : <span className="chip">{a.Tipo === "grupal" ? <><Users size={11} /> Grupal</> : truthy(a.Publica) ? <><Globe2 size={11} /> Pública</> : <><Lock size={11} /> Privada</>}</span>}
           {a.Owner_Id !== me.User_Id && <span className="muted tiny">por {userById(data, a.Owner_Id)?.Nombre?.split(" ")[0]}</span>}
           <span className="grow" />
           <AvatarStack users={list(a.Responsables).map((id) => userById(data, id))} size={20} max={3} />
         </div>
       </div>
       {can && !showDate && (
-        <button className="icon-btn" title={truthy(a.Hecha) ? "Marcar pendiente" : "Marcar hecha"} onClick={(e) => { e.stopPropagation(); save("Actividades", { ...a, Hecha: !truthy(a.Hecha) }); }}>
+        <button className="icon-btn" title={truthy(a.Hecha) ? "Marcar pendiente" : "Marcar hecha"} onClick={(e) => { e.stopPropagation(); toggle(); }}>
           <CheckCircle2 size={19} color={truthy(a.Hecha) ? "var(--good)" : undefined} />
         </button>
       )}
@@ -190,7 +221,7 @@ function ActivitySheet({ act, onClose }) {
             <Field label="Hora fin"><input type="time" value={d.Hora_Fin || ""} onChange={(e) => set("Hora_Fin", e.target.value)} /></Field>
           </>}
           <Field label="Categoría">
-            <select value={d.Categoria || "institucional"} onChange={(e) => set("Categoria", e.target.value)}>{CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+            <select value={d.Categoria || "institucional"} onChange={(e) => set("Categoria", e.target.value)}>{CAT_FORM.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
           </Field>
           <Field label="Lugar"><input value={d.Lugar || ""} onChange={(e) => set("Lugar", e.target.value)} placeholder="Sala de juntas, auditorio…" /></Field>
           <Field label="Descripción" full><textarea value={d.Descripcion || ""} onChange={(e) => set("Descripcion", e.target.value)} /></Field>
