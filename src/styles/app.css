@@ -939,7 +939,7 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .dofa-item .ih { display: block; font-weight: 650; margin-bottom: 2px; color: var(--ink); }
 .dofa-item .ib { color: #2f3552; }
 .dofa-item.act { background: color-mix(in srgb, var(--c) 12%, white); border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); }
-.dofa-item .act-l { display: inline-block; margin-right: 6px; font: 700 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c); }
+.dofa-item .act-l { margin-right: 4px; font-weight: 700; color: var(--c); }
 .dofa-item mark { background: #ffe08a; color: inherit; border-radius: 3px; padding: 0 1px; }
 .dofa-item.flash { animation: dofa-flash 2.4s ease both; }
 @keyframes dofa-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 15%, 70% { box-shadow: 0 0 0 3px var(--c), 0 16px 30px -14px var(--c); transform: scale(1.015); } }

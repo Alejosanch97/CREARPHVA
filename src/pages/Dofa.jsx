@@ -62,7 +62,7 @@ function Item({ text, q, i, flash }) {
   const body = head ? lines.slice(1).join("\n") : text;
   return (
     <li className={`dofa-item ${act ? "act" : ""} ${flash ? "flash" : ""}`} style={{ "--i": Math.min(i, 12) }} data-flash={flash ? "1" : undefined}>
-      {act ? <><b className="act-l">{act[0].replace(/:$/, "")}</b><Hi text={text.slice(act[0].length).trim()} q={q} /></>
+      {act ? <><b className="act-l">{act[0]}</b><Hi text={text.slice(act[0].length).trim()} q={q} /></>
         : <>{head && <b className="ih"><Hi text={head} q={q} /></b>}<span className="ib"><Hi text={body} q={q} /></span></>}
     </li>
   );
@@ -76,6 +76,8 @@ export default function Dofa() {
   const mineId = LIST.find((d) => low(d.email) === low(me.Email))?.id;
   const sel = sp.get("d") || mineId || LIST[0].id;
   const pick = (id) => setSp({ d: id }, { replace: true });
+  const areasUser = userOf(DATA.areas.email);
+  const areasMine = low(DATA.areas.email) === low(me.Email);
   const owners = useMemo(() => {
     const l = LIST.map((d) => ({ d, u: userOf(d.email), t: total(d.secciones), mine: d.id === mineId }));
     return [...l.filter((x) => x.mine), ...l.filter((x) => !x.mine)];
@@ -101,8 +103,11 @@ export default function Dofa() {
         ))}
         <button className={`dofa-owner areas ${sel === "areas" ? "on" : ""}`} onClick={() => pick("areas")}>
           <div className="row" style={{ gap: 10 }}>
-            <span className="dofa-ini"><Layers size={18} /></span>
-            <div className="grow"><div className="who">Áreas · docentes</div><div className="rol">8 matrices consolidadas</div></div>
+            {areasUser ? <Avatar user={areasUser} size={38} /> : <span className="dofa-ini"><Layers size={18} /></span>}
+            <div className="grow" style={{ minWidth: 0 }}>
+              <div className="who"><span>{areasUser?.Nombre || "Coordinación Académica"}</span>{areasMine && <em>Tú</em>}</div>
+              <div className="rol">Áreas · 8 matrices docentes</div>
+            </div>
           </div>
           <div className="tt">Consolidado DOFA por áreas</div>
           <MiniBar t={DATA.areas.total} />
@@ -128,7 +133,7 @@ function DofaView({ dofa, user, mine }) {
   const [q, setQ] = useState("");
   const [view, setView] = useState("matriz");
   const [secF, setSecF] = useState("all");
-  const [open, setOpen] = useState(false);       // expandir todo
+  const [open, setOpen] = useState(true);        // todo visible por defecto (tal cual lo escribieron)
   const [flash, setFlash] = useState(null);
   const nq = norm(q.trim());
   const verbos = { ...Object.fromEntries(ORDER.map((k) => [k, QUAD[k].verbo])), ...(dofa.verbos || {}) };
