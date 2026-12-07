@@ -137,13 +137,14 @@ function DofaView({ dofa, user, mine }) {
   const [flash, setFlash] = useState(null);
   const nq = norm(q.trim());
   const verbos = { ...Object.fromEntries(ORDER.map((k) => [k, QUAD[k].verbo])), ...(dofa.verbos || {}) };
-  const order = dofa.orden || ORDER;
+  const order = ORDER; // mismo orden para todos los DOFA
   const qs = focus.length ? order.filter((k) => focus.includes(k)) : order;
 
-  const secs = useMemo(() => dofa.secciones.map((s) => {
+  const secs = useMemo(() => dofa.secciones.map((s, si) => {
     const items = {};
     ORDER.forEach((k) => { items[k] = s.items[k].map((t, i) => ({ t, i })).filter((x) => !nq || norm(x.t).includes(nq) || norm(s.titulo).includes(nq)); });
-    return { ...s, f: items, n: ORDER.reduce((a, k) => a + (qs.includes(k) ? items[k].length : 0), 0) };
+    const ref = /^[AB]\d+$/.test(s.codigo || "") ? s.codigo : ""; // código del documento (A1, B5…)
+    return { ...s, num: si + 1, ref, f: items, n: ORDER.reduce((a, k) => a + (qs.includes(k) ? items[k].length : 0), 0) };
   }), [dofa, nq, qs.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = secs.filter((s) => (secF === "all" || s.id === secF) && s.n > 0);
   const all = total(dofa.secciones);
@@ -169,7 +170,7 @@ function DofaView({ dofa, user, mine }) {
           <div className="grow" style={{ minWidth: 0 }}>
             <div className="eyebrow muted">{mine ? "Mi DOFA" : `DOFA de ${user?.Nombre?.split(" ")[0] || dofa.rol}`} · {dofa.rol}</div>
             <h2 className="display">{dofa.titulo}</h2>
-            <p className="muted small">{dofa.subtitulo} · {dofa.secciones.length} {grupos.length ? "preguntas" : "procesos"} · {sum(all)} hallazgos</p>
+            <p className="muted small">{dofa.subtitulo} · {dofa.secciones.length} secciones · {sum(all)} hallazgos</p>
           </div>
           {!mine && user && <button className="btn soft sm" onClick={dm}><MessageCircle size={15} /> <span>Escribirle</span></button>}
         </div>
@@ -197,7 +198,7 @@ function DofaView({ dofa, user, mine }) {
           <button className={secF === "all" ? "on" : ""} onClick={() => setSecF("all")}>Todo <i>{secs.reduce((a, s) => a + s.n, 0)}</i></button>
           {secs.map((s) => (
             <button key={s.id} className={secF === s.id ? "on" : ""} onClick={() => setSecF(secF === s.id ? "all" : s.id)} disabled={!s.n} title={s.titulo}>
-              <b>{s.codigo}</b> {s.esPregunta ? "" : s.titulo.length > 26 ? `${s.titulo.slice(0, 24)}…` : s.titulo} <i>{s.n}</i>
+              <b>{s.num}</b> {(() => { const t = cleanTitle(s.titulo).replace(/^¿/, ""); return t.length > 26 ? `${t.slice(0, 24)}…` : t; })()} <i>{s.n}</i>
             </button>
           ))}
         </div>
@@ -210,7 +211,7 @@ function DofaView({ dofa, user, mine }) {
         <div className="stack" style={{ gap: 16 }}>
           {shown.map((s, si) => (
             <Fragment key={s.id}>
-              {s.grupo && (si === 0 || shown[si - 1].grupo !== s.grupo) && <h3 className="dofa-group"><ListTree size={16} /> {s.grupo}</h3>}
+              {s.grupo && (si === 0 || shown[si - 1].grupo !== s.grupo) && <h3 className="dofa-group"><ListTree size={16} /> {cleanTitle(s.grupo)}</h3>}
               <SectionCard s={s} qs={qs} q={nq} open={open} flash={flash} verbos={verbos} />
             </Fragment>
           ))}
@@ -225,7 +226,7 @@ function DofaView({ dofa, user, mine }) {
                 <header><Q.icon size={17} /><b>{Q.label}</b><span>{verbos[k]}</span><i>{n}</i></header>
                 {shown.filter((s) => s.f[k].length).map((s) => (
                   <div key={s.id} className="dofa-col-sec">
-                    <div className="cs" title={s.titulo}><b>{s.codigo}</b> {cleanTitle(s.titulo)}</div>
+                    <div className="cs" title={s.titulo}><b>{s.num}</b> {cleanTitle(s.titulo)}</div>
                     <ul className="dofa-items">{s.f[k].map((x, i) => <Item key={x.i} text={x.t} q={nq} i={i} flash={flash === `${s.id}-${k}-${x.i}`} />)}</ul>
                   </div>
                 ))}
@@ -243,12 +244,12 @@ function SectionCard({ s, qs, q, open, flash, verbos }) {
   const [more, setMore] = useState({});
   const [info, setInfo] = useState(false);
   const ref = useRef(null);
-  const hasInfo = (s.preguntas?.length || 0) + (s.indicadores?.length || 0) + (s.evidencias?.length || 0) > 0;
+  const hasInfo = !!s.ref || (s.preguntas?.length || 0) + (s.indicadores?.length || 0) + (s.evidencias?.length || 0) > 0;
   const LIM = 3;
   return (
     <article className="dofa-sec card" ref={ref}>
       <header className="dofa-sec-h">
-        <span className="code">{s.codigo}</span>
+        <span className="code">{s.num}</span>
         <div className="grow" style={{ minWidth: 0 }}>
           <h4 className={s.esPregunta ? "q" : ""}>{cleanTitle(s.titulo)}</h4>
         </div>
@@ -257,6 +258,7 @@ function SectionCard({ s, qs, q, open, flash, verbos }) {
       </header>
       {hasInfo && info && (
         <div className="dofa-info">
+          {s.ref && <div><span className="eyebrow">Código en el documento</span><p><b>{s.ref}</b> · {s.titulo}</p></div>}
           {s.preguntas?.length > 0 && <div><span className="eyebrow">{s.preguntas.length > 1 ? "Preguntas orientadoras" : "Pregunta orientadora"}</span>{s.preguntas.map((p) => <p key={p}><Quote size={13} /> {p}</p>)}</div>}
           {s.indicadores?.length > 0 && <div><span className="eyebrow">Proceso e indicadores</span><ul>{s.indicadores.map((p) => <li key={p}>{p}</li>)}</ul></div>}
           {s.evidencias?.length > 0 && <div><span className="eyebrow">Evidencias de referencia</span>{s.evidencias.map((p) => <p key={p}>{p}</p>)}</div>}
