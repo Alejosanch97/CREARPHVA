@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X, Repeat2, Minus, CalendarPlus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X, Repeat2, Minus, CalendarPlus, Eye } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import { useApp, userById, isAdmin } from "../lib/store";
@@ -52,7 +52,9 @@ export default function PhvaPlan() {
 
   if (!plan) return <div className="page"><PageHead title="PHVA" /><div className="card"><Empty icon={<Target />} title="Plan no encontrado" text="Puede que lo hayan borrado o no tengas acceso." action={<button className="btn primary" onClick={() => nav("/app/phva")}>Volver</button>} /></div></div>;
 
-  const canEdit = isAdmin(me) || plan.Owner_Id === me.User_Id;
+  // un supervisor (Rectoría) ve todos los PHVA pero solo edita los suyos
+  const canEdit = (isAdmin(me) && !me.Supervisor) || plan.Owner_Id === me.User_Id;
+  const soloLectura = !canEdit && !!me.Supervisor;
   const g = gestion(plan.Gestion);
   const owner = userById(data, plan.Owner_Id);
   const grupo = data.grupos.find((x) => x.Id === plan.Grupo_Id);
@@ -94,6 +96,7 @@ export default function PhvaPlan() {
             <span className="chip">{plan.Anio}</span>
             {grupo && <span className="chip">{grupo.Emoji} {grupo.Nombre}</span>}
             <Semaforo pct={s.indice} />
+            {soloLectura && <span className="chip ro-chip" title="Puedes ver este PHVA, pero no editarlo"><Eye size={12} /> Solo lectura</span>}
           </div>
           <p style={{ fontSize: 16 }}>{plan.Objetivo || <span className="muted">Sin objetivo definido.</span>}</p>
           <div className="row"><Avatar user={owner} size={28} /><span className="small"><b>{owner?.Nombre}</b> <span className="muted">· {owner?.Cargo}</span></span></div>

@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
-import { Plus, Target, UsersRound, Building2, Star, AlertTriangle, CalendarX2, TrendingUp, Trophy, Grid2x2 } from "lucide-react";
+import { Plus, Target, UsersRound, Building2, Star, AlertTriangle, CalendarX2, TrendingUp, Trophy, Grid2x2, Eye, Search, X } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import { useApp, userById, isAdmin, isLeader } from "../lib/store";
 import { Avatar, Bar, Empty, Ring, Semaforo, Seg, Stars } from "../components/ui";
 import { planStats, semaforo, SEMAFORO, FASES, pctTxt } from "../lib/phva";
 import { GESTIONES, gestion } from "../config";
-import { list } from "../lib/util";
+import { list, norm } from "../lib/util";
 import { PlanSheet } from "./PhvaPlan";
 
 const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
@@ -38,6 +38,8 @@ export default function Phva() {
   const myId = me.User_Id;
   const all = useMemo(() => (data.planes || []).map((p) => ({ p, s: planStats(p, data) })), [data]);
   const mine = all.filter((x) => x.p.Owner_Id === myId);
+  const others = all.filter((x) => x.p.Owner_Id !== myId);
+  const supervisor = !!me.Supervisor;
   const myGroups = data.grupos.filter((g) => isAdmin(me) || list(g.Miembros).includes(myId) || list(g.Admins).includes(myId));
 
   return (
@@ -46,12 +48,14 @@ export default function Phva() {
       <Seg value={tab} onChange={setTab} options={[
         { id: "mine", label: "Mi PHVA", icon: <Target size={14} />, count: mine.length },
         { id: "group", label: "Evaluación grupal", icon: <UsersRound size={14} /> },
-        ...(isLeader(me) ? [{ id: "inst", label: "Institucional", icon: <Building2 size={14} /> }] : []),
+        ...(supervisor ? [{ id: "all", label: "Todos los PHVA", icon: <Eye size={14} />, count: others.length }] : []),
+        ...(isLeader(me) || supervisor ? [{ id: "inst", label: "Institucional", icon: <Building2 size={14} /> }] : []),
       ]} />
 
       {tab === "mine" && <Mine items={mine} onNew={() => setSheet({})} open={(id) => nav(`/app/phva/${id}`)} />}
       {tab === "group" && <Group items={all} groups={myGroups} open={(id) => nav(`/app/phva/${id}`)} />}
       {tab === "inst" && <Institutional items={all} open={(id) => nav(`/app/phva/${id}`)} />}
+      {tab === "all" && supervisor && <Supervision items={others} open={(id) => nav(`/app/phva/${id}`)} />}
 
       {sheet && <PlanSheet plan={sheet} onClose={() => setSheet(null)} onCreated={(id) => nav(`/app/phva/${id}`)} />}
     </div>
@@ -128,6 +132,65 @@ function PlanGrid({ items, open, showOwner = false }) {
   );
 }
 PlanGrid.propTypes = { items: PropTypes.array, open: PropTypes.func, showOwner: PropTypes.bool };
+
+/* ---------------- Todos los PHVA (supervisión, solo lectura) ---------------- */
+function Supervision({ items, open }) {
+  const { data } = useApp();
+  const [q, setQ] = useState("");
+  const [ges, setGes] = useState("all");
+  const nq = norm(q.trim());
+  const owner = (p) => userById(data, p.Owner_Id);
+  const shown = items.filter(({ p }) => (ges === "all" || (p.Gestion || "") === ges)
+    && (!nq || norm(`${p.Titulo} ${p.Proceso || ""} ${p.Objetivo || ""} ${owner(p)?.Nombre || ""} ${owner(p)?.Cargo || ""}`).includes(nq)));
+  const people = [...new Set(shown.map((x) => x.p.Owner_Id))]
+    .map((id) => ({ id, u: userById(data, id), items: shown.filter((x) => x.p.Owner_Id === id) }))
+    .sort((a, b) => String(a.u?.Nombre || "").localeCompare(String(b.u?.Nombre || "")));
+  const ag = aggregate(items);
+  const ownersN = new Set(items.map((x) => x.p.Owner_Id)).size;
+  const gesN = (id) => items.filter((x) => (x.p.Gestion || "") === id).length;
+
+  if (!items.length) return <div className="card"><Empty icon={<Eye />} title="Aún no hay PHVA de otras personas" text="Cuando el equipo cree sus planes, aparecerán aquí para que los revises." /></div>;
+  return (
+    <>
+      <section className="supv-head glass">
+        <div className="row wrap" style={{ gap: 12, alignItems: "flex-start" }}>
+          <span className="supv-eye"><Eye size={20} /></span>
+          <div className="grow" style={{ minWidth: 0 }}>
+            <h2 className="display" style={{ fontSize: 24, margin: 0 }}>PHVA del equipo</h2>
+            <p className="muted small" style={{ margin: "4px 0 0" }}>Ves lo que cada persona ha creado. <b>Modo lectura:</b> no puedes editar ni borrar planes, metas ni acciones de otros.</p>
+          </div>
+          <div className="supv-stats">
+            <div><b>{ownersN}</b><span>personas</span></div>
+            <div><b>{items.length}</b><span>planes</span></div>
+            <div><b>{pctTxt(ag.indice)}</b><span>índice promedio</span></div>
+          </div>
+        </div>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <label className="search-mini grow" style={{ minWidth: 220 }}><Search size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar plan, proceso o persona…" />{q && <button onClick={() => setQ("")} aria-label="Limpiar"><X size={14} /></button>}</label>
+          <div className="supv-ges">
+            <button className={ges === "all" ? "on" : ""} onClick={() => setGes("all")}>Todas <i>{items.length}</i></button>
+            {GESTIONES.filter((g) => gesN(g.id)).map((g) => <button key={g.id} className={ges === g.id ? "on" : ""} style={{ "--c": g.color }} onClick={() => setGes(g.id)}><span className="dot" />{g.label} <i>{gesN(g.id)}</i></button>)}
+          </div>
+        </div>
+      </section>
+      {!people.length && <div className="card"><Empty icon={<Search />} title="Nada con ese filtro" text="Prueba con otra palabra o gestión." /></div>}
+      {people.map(({ id, u, items: its }) => {
+        const a = aggregate(its);
+        return (
+          <section key={id} className="supv-person">
+            <div className="supv-ph">
+              <Avatar user={u} size={36} />
+              <div className="grow" style={{ minWidth: 0 }}><div className="strong">{u?.Nombre || "Usuario"}</div><div className="muted small">{u?.Cargo || ""}{u?.Cargo ? " · " : ""}{its.length} {its.length === 1 ? "plan" : "planes"}</div></div>
+              <Semaforo pct={a.indice} />
+            </div>
+            <PlanGrid items={its} open={open} />
+          </section>
+        );
+      })}
+    </>
+  );
+}
+Supervision.propTypes = { items: PropTypes.array, open: PropTypes.func };
 
 /* ---------------- Evaluación grupal ---------------- */
 function Group({ items, groups, open }) {

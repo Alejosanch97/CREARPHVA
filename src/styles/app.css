@@ -1001,3 +1001,26 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .dofa-owner .who em { flex: none; }
 /* en celular la barra inferior no tiene DOFA: el botón del PHVA muestra el texto */
 @media (max-width: 720px) { .topbar .btn.dofa-link > span { display: inline; } }
+
+/* =====================================================================
+   PHVA · TODOS LOS PHVA (supervisión, solo lectura)
+   ===================================================================== */
+.supv-head { border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.supv-eye { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; color: #f3ede3; background: linear-gradient(140deg, var(--ink), var(--indigo)); }
+.supv-stats { display: flex; gap: 8px; }
+.supv-stats div { min-width: 84px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.supv-stats b { font: 600 22px/1.1 var(--display); }
+.supv-stats span { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.supv-head .search-mini { height: 40px; }
+.supv-head .search-mini button { color: var(--muted); display: grid; }
+.supv-ges { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.supv-ges button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 600; background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line); }
+.supv-ges button .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.supv-ges button i { font: 600 10.5px var(--mono); font-style: normal; padding: 1px 6px; border-radius: 6px; background: rgba(29, 35, 64, 0.07); }
+.supv-ges button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.supv-ges button.on i { background: rgba(255, 255, 255, 0.16); }
+.supv-ges button.on .dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.supv-person { display: flex; flex-direction: column; gap: 10px; }
+.supv-ph { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.ro-chip { background: rgba(29, 35, 64, 0.08); color: var(--ink); font-weight: 650; }
+@media (max-width: 720px) { .supv-stats { width: 100%; } .supv-stats div { flex: 1; min-width: 0; } }
