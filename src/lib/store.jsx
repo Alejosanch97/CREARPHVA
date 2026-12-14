@@ -22,6 +22,7 @@ const Ctx = createContext(null);
 export const TABLE_KEY = {
   Grupos: "grupos", Proyectos: "proyectos", Sprints: "sprints", Tareas: "tareas", Actividades: "actividades",
   PHVA_Planes: "planes", PHVA_Metas: "metas", PHVA_Mediciones: "mediciones", PHVA_Acciones: "acciones", PHVA_Evaluaciones: "evaluaciones",
+  DOFA_Cambios: "dofa_cambios",
 };
 const CASCADE = {
   Proyectos: [["tareas", "Proyecto_Id"], ["sprints", "Proyecto_Id"]],

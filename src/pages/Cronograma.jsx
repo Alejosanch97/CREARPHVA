@@ -6,6 +6,7 @@ import PageHead from "../components/PageHead";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { AvatarStack, Empty, Field, PeoplePicker, Seg, Sheet, toast } from "../components/ui";
 import { fechasDe, toggleVez } from "../lib/phva";
+import AutoText from "../components/AutoText";
 import { today, ymd, parseYmd, MESES, fmtLong, h12, list, truthy, addDays, fmtDay } from "../lib/util";
 
 export const CATEGORIAS = [
@@ -111,7 +112,7 @@ export default function Cronograma() {
                 <button key={day} className={`cal-day ${out ? "out" : ""} ${day === sel ? "sel" : ""} ${day === today() ? "today" : ""}`} onClick={() => pick(day)} onDoubleClick={() => newAct(day)}>
                   <span className="num">{parseYmd(day).getDate()}</span>
                   {evs.slice(0, 3).map((a) => (
-                    <span key={a.Id} className={`cal-ev ${a.Tipo !== "grupal" ? "personal" : ""}`} style={a.Tipo === "grupal" ? { background: `${cat(a.Categoria).color}26`, boxShadow: `inset 3px 0 0 ${cat(a.Categoria).color}` } : { borderColor: cat(a.Categoria).color }}>
+                    <span key={a.Id} title={a.Titulo} className={`cal-ev ${a.Tipo !== "grupal" ? "personal" : ""}`} style={a.Tipo === "grupal" ? { background: `${cat(a.Categoria).color}26`, boxShadow: `inset 3px 0 0 ${cat(a.Categoria).color}` } : { borderColor: cat(a.Categoria).color }}>
                       {truthy(a.Hecha) ? "✓ " : ""}{a.Titulo}
                     </span>
                   ))}
@@ -156,8 +157,9 @@ function EvItem({ a, onOpen, showDate }) {
       <span className="bar-v" style={{ background: c.color }} />
       <div className="grow stack" style={{ gap: 4 }}>
         <h5>{a.Titulo}</h5>
+        {a.Descripcion && <p className={`ev-desc ${showDate ? "short" : ""}`}>{a.Descripcion}</p>}
         <div className="row wrap muted small" style={{ gap: 8 }}>
-          {showDate && <span>{fmtDay(a.Fecha)}</span>}
+          {(showDate || a.Fecha_Fin) && <span>{fmtDay(a.Fecha)}{a.Fecha_Fin && a.Fecha_Fin !== a.Fecha ? ` → ${fmtDay(a.Fecha_Fin)}` : ""}</span>}
           <span className="row" style={{ gap: 3 }}><Clock size={12} />{a.Hora_Inicio ? `${h12(a.Hora_Inicio)}${a.Hora_Fin ? `–${h12(a.Hora_Fin)}` : ""}` : "Todo el día"}</span>
           {a.Lugar && <span className="row" style={{ gap: 3 }}><MapPin size={12} />{a.Lugar}</span>}
         </div>
@@ -224,7 +226,7 @@ function ActivitySheet({ act, onClose }) {
             <select value={d.Categoria || "institucional"} onChange={(e) => set("Categoria", e.target.value)}>{CAT_FORM.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
           </Field>
           <Field label="Lugar"><input value={d.Lugar || ""} onChange={(e) => set("Lugar", e.target.value)} placeholder="Sala de juntas, auditorio…" /></Field>
-          <Field label="Descripción" full><textarea value={d.Descripcion || ""} onChange={(e) => set("Descripcion", e.target.value)} /></Field>
+          <Field label="Descripción" full><AutoText value={d.Descripcion || ""} onChange={(v) => set("Descripcion", v)} minRows={3} placeholder="Detalles, pasos, enlaces…" /></Field>
           <Field label="Responsables" full hint="Les llega una notificación"><PeoplePicker users={data.users} value={d.Responsables} onChange={(v) => set("Responsables", v)} /></Field>
           {!isNew && <label className="check field full"><input type="checkbox" checked={d.Hecha} onChange={(e) => set("Hecha", e.target.checked)} /><CheckCircle2 size={16} /> Actividad realizada</label>}
         </div>

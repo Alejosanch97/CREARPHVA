@@ -350,7 +350,7 @@ p { margin: 0; }
 .cal-day.sel { border-color: var(--ink); background: rgba(255, 255, 255, 0.85); }
 .cal-day .num { font-size: 13px; font-weight: 650; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
 .cal-day.today .num { background: var(--terra); color: #fff; }
-.cal-ev { font-size: 11.5px; font-weight: 600; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.cal-ev { flex: none; font-size: 11px; font-weight: 600; line-height: 1.25; padding: 0 6px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: 6px; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: calc(3.75em + 6px); color: var(--ink); }
 .cal-ev.personal { background: rgba(255, 255, 255, 0.9) !important; border-left: 3px solid; }
 .cal-more { font-size: 11px; color: var(--muted); font-weight: 600; padding-left: 4px; }
 .agenda { border-radius: var(--r); padding: 16px; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow: auto; }
@@ -1024,3 +1024,29 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .supv-ph { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .ro-chip { background: rgba(29, 35, 64, 0.08); color: var(--ink); font-weight: 650; }
 @media (max-width: 720px) { .supv-stats { width: 100%; } .supv-stats div { flex: 1; min-width: 0; } }
+
+/* =====================================================================
+   DOFA EDITABLE
+   ===================================================================== */
+.autotext { width: 100%; resize: none; overflow: hidden; line-height: 1.5; min-height: 0; }
+.dofa-editbar { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.45; color: #2a1d05; background: #fbe7bf; border: 1px solid #f0c977; }
+.dofa-editbar svg { flex: none; margin-top: 2px; }
+.dofa-editbar span svg { display: inline; vertical-align: -2px; margin: 0; }
+.dofa-item.has-tools { padding-right: 96px; }
+.dofa-tools-i { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; }
+.dofa-tools-i .icon-btn.sm { width: 28px; height: 28px; border-radius: 8px; }
+.dofa-tools-i .icon-btn.danger { color: #b23a2c; }
+.dofa-item.gone { opacity: 0.55; background: repeating-linear-gradient(135deg, rgba(29,35,64,0.03) 0 8px, transparent 8px 16px), rgba(255,255,255,0.6); }
+.dofa-item.gone .ib, .dofa-item.gone .ih { text-decoration: line-through; }
+.dofa-item.editing { padding: 10px; box-shadow: 0 0 0 2px var(--c, var(--ink)); }
+.dofa-item.editing textarea { border: 0; background: transparent; padding: 2px; font: inherit; font-size: 13.5px; outline: none; }
+.dofa-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font: 600 9.5px var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 1px; background: rgba(29, 35, 64, 0.07); color: var(--muted); }
+.dofa-badge.nuevo { background: color-mix(in srgb, var(--c, #0f9483) 14%, white); color: var(--c, #0f9483); }
+.dofa-badge.borrado { background: #f6d9d4; color: #9c3327; }
+.dofa-add { margin-top: 8px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 11px; font-size: 13px; font-weight: 650; color: var(--c, var(--ink)); border: 1.5px dashed color-mix(in srgb, var(--c, #1d2340) 40%, transparent); background: rgba(255, 255, 255, 0.5); }
+.dofa-add:hover { background: rgba(255, 255, 255, 0.9); }
+
+/* cronograma: descripción visible en la agenda */
+.ev-desc { margin: 0; font-size: 13px; line-height: 1.45; color: #2f3552; white-space: pre-line; overflow-wrap: anywhere; }
+.ev-desc.short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cal-ev.personal { border-top-color: transparent !important; border-bottom-color: transparent !important; border-right: 0 !important; }

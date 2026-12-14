@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ShieldCheck, ShieldAlert, Wrench, Sparkles, Search, X, Dice5, MessageCircle, ChevronDown, LayoutGrid, Columns3, ChevronsUpDown, Info, Layers, Quote, ListTree } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Wrench, Sparkles, Search, X, Dice5, MessageCircle, ChevronDown, LayoutGrid, Columns3, ChevronsUpDown, Info, Layers, Quote, ListTree, Pencil, Trash2, RotateCcw, Plus, Check } from "lucide-react";
 import PageHead from "../components/PageHead";
 import { Avatar, Empty, Seg } from "../components/ui";
-import { useApp } from "../lib/store";
+import AutoText from "../components/AutoText";
+import { useApp, isAdmin } from "../lib/store";
 import { norm } from "../lib/util";
 import DATA from "../data/dofas.json";
 
@@ -25,6 +26,33 @@ const low = (s) => String(s || "").trim().toLowerCase();
 const total = (secs) => { const t = { F: 0, D: 0, O: 0, A: 0 }; secs.forEach((s) => ORDER.forEach((q) => { t[q] += s.items[q].length; })); return t; };
 const sum = (t) => ORDER.reduce((a, q) => a + t[q], 0);
 const cleanTitle = (s) => s.replace(/^\d+\.\s*/, "");
+
+/* =====================================================================
+   CAMBIOS GUARDADOS (hoja DOFA_Cambios): el texto original vive en la app y
+   la base de datos guarda solo lo que cada dueño edita, borra o agrega.
+   ===================================================================== */
+const cambiosDe = (data, dofaId) => (data.dofa_cambios || []).filter((c) => c.Dofa_Id === dofaId);
+function mergeList(base, secId, q, cs) {
+  const out = base.map((t, i) => {
+    const key = `${secId}:${q}:${i}`;
+    const c = cs.find((x) => x.Clave === key && x.Accion !== "agregar");
+    return { key, t: c?.Accion === "editar" ? c.Texto : t, orig: t, c, borrado: c?.Accion === "borrar", editado: c?.Accion === "editar" };
+  });
+  cs.filter((x) => x.Accion === "agregar" && x.Seccion_Id === secId && x.Cuadrante === q)
+    .sort((a, b) => (Number(a.Orden) || 0) - (Number(b.Orden) || 0))
+    .forEach((c) => out.push({ key: c.Id, t: c.Texto || "", c, nuevo: true }));
+  return out;
+}
+function mergeDofa(dofa, cs) {
+  if (!cs.length) return { ...dofa, secciones: dofa.secciones.map((s) => ({ ...s, all: Object.fromEntries(ORDER.map((q) => [q, mergeList(s.items[q], s.id, q, [])])) })) };
+  return {
+    ...dofa,
+    secciones: dofa.secciones.map((s) => {
+      const all = Object.fromEntries(ORDER.map((q) => [q, mergeList(s.items[q], s.id, q, cs)]));
+      return { ...s, all, items: Object.fromEntries(ORDER.map((q) => [q, all[q].filter((x) => !x.borrado).map((x) => x.t)])) };
+    }),
+  };
+}
 
 /* resalta lo buscado */
 function Hi({ text, q }) {
@@ -55,19 +83,87 @@ function MiniBar({ t, h = 6 }) {
 MiniBar.propTypes = { t: PropTypes.object, h: PropTypes.number };
 
 /* un hallazgo: si trae título (primera línea corta) se resalta */
-function Item({ text, q, i, flash }) {
+function Item({ text, q, i, flash, badge, tools, gone }) {
   const lines = text.split("\n");
   const act = ACT.exec(text);
   const head = !act && lines.length > 1 && lines[0].length < 170 ? lines[0] : null;
   const body = head ? lines.slice(1).join("\n") : text;
   return (
-    <li className={`dofa-item ${act ? "act" : ""} ${flash ? "flash" : ""}`} style={{ "--i": Math.min(i, 12) }} data-flash={flash ? "1" : undefined}>
+    <li className={`dofa-item ${act ? "act" : ""} ${flash ? "flash" : ""} ${gone ? "gone" : ""} ${tools ? "has-tools" : ""}`} style={{ "--i": Math.min(i, 12) }} data-flash={flash ? "1" : undefined}>
       {act ? <><b className="act-l">{act[0]}</b><Hi text={text.slice(act[0].length).trim()} q={q} /></>
         : <>{head && <b className="ih"><Hi text={head} q={q} /></b>}<span className="ib"><Hi text={body} q={q} /></span></>}
+      {badge && <em className={`dofa-badge ${badge}`}>{badge === "borrado" ? "Borrado" : badge === "nuevo" ? "Agregado" : "Editado"}</em>}
+      {tools && <span className="dofa-tools-i">{tools}</span>}
     </li>
   );
 }
-Item.propTypes = { text: PropTypes.string, q: PropTypes.string, i: PropTypes.number, flash: PropTypes.bool };
+Item.propTypes = { text: PropTypes.string, q: PropTypes.string, i: PropTypes.number, flash: PropTypes.bool, badge: PropTypes.string, tools: PropTypes.node, gone: PropTypes.bool };
+
+/* un hallazgo con lápiz / papelera / restaurar cuando el dueño está editando */
+function EditItem({ x, ctx, q, i, flash }) {
+  const { save, remove } = useApp();
+  const [ed, setEd] = useState(false);
+  const [val, setVal] = useState(x.t);
+  const badge = x.borrado ? "borrado" : x.nuevo ? "nuevo" : x.editado ? "editado" : "";
+  if (!ctx.editing) return <Item text={x.t} q={q} i={i} flash={flash} />;
+  const base = { Dofa_Id: ctx.dofaId, Seccion_Id: ctx.secId, Cuadrante: ctx.k };
+  const guardar = () => {
+    const t = val.trim();
+    if (!t) return;
+    if (x.nuevo) save("DOFA_Cambios", { ...x.c, Texto: t }, { okMsg: "Guardado" });
+    else if (t === x.orig) { if (x.c) remove("DOFA_Cambios", x.c.Id, { okMsg: "Texto original restaurado" }); }
+    else save("DOFA_Cambios", { ...(x.c || {}), ...base, Clave: x.key, Accion: "editar", Texto: t }, { okMsg: "Guardado para todos ✓" });
+    setEd(false);
+  };
+  const borrar = () => {
+    if (!window.confirm("¿Borrar este hallazgo de tu DOFA? (si es del texto original, podrás restaurarlo)")) return;
+    if (x.nuevo) remove("DOFA_Cambios", x.c.Id, { okMsg: "Borrado" });
+    else save("DOFA_Cambios", { ...(x.c || {}), ...base, Clave: x.key, Accion: "borrar", Texto: "" }, { okMsg: "Borrado · puedes restaurarlo" });
+  };
+  const restaurar = () => remove("DOFA_Cambios", x.c.Id, { okMsg: "Texto original restaurado" });
+  if (ed) {
+    return (
+      <li className="dofa-item editing">
+        <AutoText value={val} onChange={setVal} autoFocus minRows={2} />
+        <div className="row" style={{ gap: 6, justifyContent: "flex-end", marginTop: 6 }}>
+          {x.editado && <button className="btn ghost sm" onClick={() => setVal(x.orig)} title="Volver a lo que escribiste al inicio"><RotateCcw size={14} /> Original</button>}
+          <button className="btn ghost sm" onClick={() => { setVal(x.t); setEd(false); }}>Cancelar</button>
+          <button className="btn primary sm" onClick={guardar}><Check size={14} /> Guardar</button>
+        </div>
+      </li>
+    );
+  }
+  const tools = x.borrado
+    ? <button className="icon-btn sm" onClick={restaurar} title="Restaurar"><RotateCcw size={15} /></button>
+    : <>{x.editado && <button className="icon-btn sm" onClick={restaurar} title="Volver al texto original"><RotateCcw size={15} /></button>}
+        <button className="icon-btn sm" onClick={() => { setVal(x.t); setEd(true); }} title="Editar"><Pencil size={15} /></button>
+        <button className="icon-btn sm danger" onClick={borrar} title="Borrar"><Trash2 size={15} /></button></>;
+  return <Item text={x.borrado ? x.orig : x.t} q={q} i={i} flash={flash} badge={badge} tools={tools} gone={x.borrado} />;
+}
+EditItem.propTypes = { x: PropTypes.object, ctx: PropTypes.object, q: PropTypes.string, i: PropTypes.number, flash: PropTypes.bool };
+
+/* + Agregar un hallazgo nuevo en un cuadrante */
+function AddItem({ ctx }) {
+  const { save } = useApp();
+  const [on, setOn] = useState(false);
+  const [val, setVal] = useState("");
+  if (!on) return <button className="dofa-add" onClick={() => setOn(true)}><Plus size={14} /> Agregar</button>;
+  const ok = () => {
+    const t = val.trim(); if (!t) return;
+    save("DOFA_Cambios", { Dofa_Id: ctx.dofaId, Seccion_Id: ctx.secId, Cuadrante: ctx.k, Clave: "nuevo", Accion: "agregar", Texto: t, Orden: Date.now() }, { okMsg: "Agregado ✓" });
+    setVal(""); setOn(false);
+  };
+  return (
+    <div className="dofa-item editing" style={{ marginTop: 7 }}>
+      <AutoText value={val} onChange={setVal} autoFocus minRows={2} placeholder={`Escribe la nueva ${QUAD[ctx.k].one.toLowerCase()}…`} />
+      <div className="row" style={{ gap: 6, justifyContent: "flex-end", marginTop: 6 }}>
+        <button className="btn ghost sm" onClick={() => { setVal(""); setOn(false); }}>Cancelar</button>
+        <button className="btn primary sm" onClick={ok}><Plus size={14} /> Agregar</button>
+      </div>
+    </div>
+  );
+}
+AddItem.propTypes = { ctx: PropTypes.object };
 
 export default function Dofa() {
   const { data, me } = useApp();
@@ -78,10 +174,11 @@ export default function Dofa() {
   const pick = (id) => setSp({ d: id }, { replace: true });
   const areasUser = userOf(DATA.areas.email);
   const areasMine = low(DATA.areas.email) === low(me.Email);
+  const canEditDofa = (email) => low(me.Email) === low(email) || (isAdmin(me) && !me.Supervisor);
   const owners = useMemo(() => {
-    const l = LIST.map((d) => ({ d, u: userOf(d.email), t: total(d.secciones), mine: d.id === mineId }));
+    const l = LIST.map((d0) => { const d = mergeDofa(d0, cambiosDe(data, d0.id)); return { d, u: userOf(d.email), t: total(d.secciones), mine: d.id === mineId }; });
     return [...l.filter((x) => x.mine), ...l.filter((x) => !x.mine)];
-  }, [data.users, mineId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data.users, data.dofa_cambios, mineId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="page">
@@ -115,9 +212,9 @@ export default function Dofa() {
         </button>
       </div>
 
-      {sel === "areas" ? <AreasView userOf={userOf} /> : (() => {
+      {sel === "areas" ? <AreasView userOf={userOf} canEdit={canEditDofa(DATA.areas.email)} /> : (() => {
         const o = owners.find((x) => x.d.id === sel) || owners[0];
-        return <DofaView key={o.d.id} dofa={o.d} user={o.u} mine={o.mine} />;
+        return <DofaView key={o.d.id} dofa={o.d} user={o.u} mine={o.mine} canEdit={canEditDofa(o.d.email)} />;
       })()}
     </div>
   );
@@ -126,7 +223,7 @@ export default function Dofa() {
 /* =====================================================================
    DOFA DE UNA PERSONA
    ===================================================================== */
-function DofaView({ dofa, user, mine }) {
+function DofaView({ dofa, user, mine, canEdit }) {
   const { me } = useApp();
   const nav = useNavigate();
   const [focus, setFocus] = useState([]);        // cuadrantes activos ([] = todos)
@@ -135,6 +232,7 @@ function DofaView({ dofa, user, mine }) {
   const [secF, setSecF] = useState("all");
   const [open, setOpen] = useState(true);        // todo visible por defecto (tal cual lo escribieron)
   const [flash, setFlash] = useState(null);
+  const [editing, setEditing] = useState(false);
   const nq = norm(q.trim());
   const verbos = { ...Object.fromEntries(ORDER.map((k) => [k, QUAD[k].verbo])), ...(dofa.verbos || {}) };
   const order = ORDER; // mismo orden para todos los DOFA
@@ -142,11 +240,11 @@ function DofaView({ dofa, user, mine }) {
 
   const secs = useMemo(() => dofa.secciones.map((s, si) => {
     const items = {};
-    ORDER.forEach((k) => { items[k] = s.items[k].map((t, i) => ({ t, i })).filter((x) => !nq || norm(x.t).includes(nq) || norm(s.titulo).includes(nq)); });
+    ORDER.forEach((k) => { items[k] = s.all[k].filter((x) => (editing || !x.borrado) && (!nq || norm(x.borrado ? x.orig : x.t).includes(nq) || norm(s.titulo).includes(nq))); });
     const ref = /^[AB]\d+$/.test(s.codigo || "") ? s.codigo : ""; // código del documento (A1, B5…)
-    return { ...s, num: si + 1, ref, f: items, n: ORDER.reduce((a, k) => a + (qs.includes(k) ? items[k].length : 0), 0) };
-  }), [dofa, nq, qs.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = secs.filter((s) => (secF === "all" || s.id === secF) && s.n > 0);
+    return { ...s, num: si + 1, ref, f: items, n: ORDER.reduce((a, k) => a + (qs.includes(k) ? items[k].filter((x) => !x.borrado).length : 0), 0) };
+  }), [dofa, nq, qs.join(""), editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = secs.filter((s) => (secF === "all" || s.id === secF) && (s.n > 0 || (editing && !nq)));
   const all = total(dofa.secciones);
   const grupos = [...new Set(dofa.secciones.map((s) => s.grupo).filter(Boolean))];
   const toggleQ = (k) => setFocus((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]));
@@ -154,7 +252,7 @@ function DofaView({ dofa, user, mine }) {
 
   const surprise = () => {
     const pool = [];
-    shown.forEach((s) => qs.forEach((k) => s.f[k].forEach((x) => pool.push(`${s.id}-${k}-${x.i}`))));
+    shown.forEach((s) => qs.forEach((k) => s.f[k].forEach((x) => !x.borrado && pool.push(`${s.id}-${k}-${x.key}`))));
     if (!pool.length) return;
     const id = pool[Math.floor(Math.random() * pool.length)];
     setOpen(true); setFlash(id);
@@ -172,6 +270,7 @@ function DofaView({ dofa, user, mine }) {
             <h2 className="display">{dofa.titulo}</h2>
             <p className="muted small">{dofa.subtitulo} · {dofa.secciones.length} secciones · {sum(all)} hallazgos</p>
           </div>
+          {canEdit && <button className={`btn sm ${editing ? "primary" : "soft"}`} onClick={() => { setEditing((x) => !x); setOpen(true); }}>{editing ? <><Check size={15} /> <span>Listo</span></> : <><Pencil size={15} /> <span>{mine ? "Editar mi DOFA" : "Editar"}</span></>}</button>}
           {!mine && user && <button className="btn soft sm" onClick={dm}><MessageCircle size={15} /> <span>Escribirle</span></button>}
         </div>
         <div className="dofa-tiles">
@@ -205,6 +304,8 @@ function DofaView({ dofa, user, mine }) {
         {focus.length > 0 && <p className="small muted" style={{ margin: 0 }}>Mostrando solo: {focus.map((k) => QUAD[k].label).join(" + ")} · <button className="link" onClick={() => setFocus([])}>ver todo</button></p>}
       </div>
 
+      {editing && <div className="dofa-editbar"><Pencil size={16} /> <span><b>Modo edición.</b> Usa el lápiz para corregir, la papelera para borrar y «+ Agregar» para sumar hallazgos. Los cambios se guardan para todos y siempre puedes volver al texto original con <RotateCcw size={13} />.</span></div>}
+
       {!shown.length && <Empty icon={<Search />} title="Nada con ese filtro" text="Prueba con otra palabra o quita el filtro de cuadrante." />}
 
       {view === "matriz" ? (
@@ -212,7 +313,7 @@ function DofaView({ dofa, user, mine }) {
           {shown.map((s, si) => (
             <Fragment key={s.id}>
               {s.grupo && (si === 0 || shown[si - 1].grupo !== s.grupo) && <h3 className="dofa-group"><ListTree size={16} /> {cleanTitle(s.grupo)}</h3>}
-              <SectionCard s={s} qs={qs} q={nq} open={open} flash={flash} verbos={verbos} />
+              <SectionCard s={s} qs={qs} q={nq} open={open} flash={flash} verbos={verbos} editing={editing} dofaId={dofa.id} />
             </Fragment>
           ))}
         </div>
@@ -227,7 +328,7 @@ function DofaView({ dofa, user, mine }) {
                 {shown.filter((s) => s.f[k].length).map((s) => (
                   <div key={s.id} className="dofa-col-sec">
                     <div className="cs" title={s.titulo}><b>{s.num}</b> {cleanTitle(s.titulo)}</div>
-                    <ul className="dofa-items">{s.f[k].map((x, i) => <Item key={x.i} text={x.t} q={nq} i={i} flash={flash === `${s.id}-${k}-${x.i}`} />)}</ul>
+                    <ul className="dofa-items">{s.f[k].map((x, i) => <EditItem key={x.key} x={x} ctx={{ editing, dofaId: dofa.id, secId: s.id, k }} q={nq} i={i} flash={flash === `${s.id}-${k}-${x.key}`} />)}</ul>
                   </div>
                 ))}
               </section>
@@ -238,9 +339,9 @@ function DofaView({ dofa, user, mine }) {
     </>
   );
 }
-DofaView.propTypes = { dofa: PropTypes.object, user: PropTypes.object, mine: PropTypes.bool };
+DofaView.propTypes = { dofa: PropTypes.object, user: PropTypes.object, mine: PropTypes.bool, canEdit: PropTypes.bool };
 
-function SectionCard({ s, qs, q, open, flash, verbos }) {
+function SectionCard({ s, qs, q, open, flash, verbos, editing, dofaId }) {
   const [more, setMore] = useState({});
   const [info, setInfo] = useState(false);
   const ref = useRef(null);
@@ -253,7 +354,7 @@ function SectionCard({ s, qs, q, open, flash, verbos }) {
         <div className="grow" style={{ minWidth: 0 }}>
           <h4 className={s.esPregunta ? "q" : ""}>{cleanTitle(s.titulo)}</h4>
         </div>
-        <div className="pills">{qs.map((k) => <span key={k} style={{ "--c": QUAD[k].color }}>{s.f[k].length}<small>{k}</small></span>)}</div>
+        <div className="pills">{qs.map((k) => <span key={k} style={{ "--c": QUAD[k].color }}>{s.f[k].filter((x) => !x.borrado).length}<small>{k}</small></span>)}</div>
         {hasInfo && <button className={`icon-btn ${info ? "solid" : ""}`} onClick={() => setInfo((x) => !x)} aria-label="Preguntas e indicadores" title="Preguntas, indicadores y evidencias"><Info size={17} /></button>}
       </header>
       {hasInfo && info && (
@@ -267,14 +368,16 @@ function SectionCard({ s, qs, q, open, flash, verbos }) {
       <div className="dofa-grid" style={{ "--n": Math.min(qs.length, 2) }}>
         {qs.map((k) => {
           const Q = QUAD[k]; const list = s.f[k];
-          const full = open || more[k] || q || list.length <= LIM + 1 || list.some((x) => flash === `${s.id}-${k}-${x.i}`);
+          const full = open || editing || more[k] || q || list.length <= LIM + 1 || list.some((x) => flash === `${s.id}-${k}-${x.key}`);
+          const ctx = { editing, dofaId, secId: s.id, k };
           const vis = full ? list : list.slice(0, LIM);
           return (
             <div key={k} className="dofa-q" style={{ "--c": Q.color }}>
-              <div className="qh"><Q.icon size={15} /><b>{Q.label}</b><span>{verbos[k]}</span><i>{list.length}</i></div>
-              {!list.length ? <p className="none">—</p> : (
-                <ul className="dofa-items">{vis.map((x, i) => <Item key={x.i} text={x.t} q={q} i={i} flash={flash === `${s.id}-${k}-${x.i}`} />)}</ul>
+              <div className="qh"><Q.icon size={15} /><b>{Q.label}</b><span>{verbos[k]}</span><i>{list.filter((x) => !x.borrado).length}</i></div>
+              {!list.length ? (!editing && <p className="none">—</p>) : (
+                <ul className="dofa-items">{vis.map((x, i) => <EditItem key={x.key} x={x} ctx={ctx} q={q} i={i} flash={flash === `${s.id}-${k}-${x.key}`} />)}</ul>
               )}
+              {editing && <AddItem ctx={ctx} />}
               {!full && <button className="dofa-more" onClick={() => setMore((m) => ({ ...m, [k]: true }))}>+ {list.length - LIM} más <ChevronDown size={14} /></button>}
               {more[k] && !open && !q && list.length > LIM + 1 && <button className="dofa-more" onClick={() => setMore((m) => ({ ...m, [k]: false }))}>Ver menos</button>}
             </div>
@@ -284,13 +387,16 @@ function SectionCard({ s, qs, q, open, flash, verbos }) {
     </article>
   );
 }
-SectionCard.propTypes = { s: PropTypes.object, qs: PropTypes.array, q: PropTypes.string, open: PropTypes.bool, flash: PropTypes.string, verbos: PropTypes.object };
+SectionCard.propTypes = { s: PropTypes.object, qs: PropTypes.array, q: PropTypes.string, open: PropTypes.bool, flash: PropTypes.string, verbos: PropTypes.object, editing: PropTypes.bool, dofaId: PropTypes.string };
 
 /* =====================================================================
    CONSOLIDADO POR ÁREAS (matrices de los docentes)
    ===================================================================== */
-function AreasView({ userOf }) {
+function AreasView({ userOf, canEdit }) {
   const R = DATA.areas;
+  const { data } = useApp();
+  const csA = cambiosDe(data, "areas");
+  const [editing, setEditing] = useState(false);
   const [sortBy, setSortBy] = useState("");
   const [sel, setSel] = useState(R.areas[0].id);
   const [q, setQ] = useState("");
@@ -376,19 +482,25 @@ function AreasView({ userOf }) {
             </div>); })}
         </div>
         <div className="row wrap between" style={{ gap: 10, margin: "18px 0 10px" }}>
-          <div className="eyebrow muted"><Quote size={12} /> Lo que escribieron los docentes (completo)</div>
+          <div className="row" style={{ gap: 8 }}>
+            <div className="eyebrow muted"><Quote size={12} /> Lo que escribieron los docentes (completo)</div>
+            {canEdit && <button className={`btn sm ${editing ? "primary" : "soft"}`} onClick={() => setEditing((x) => !x)}>{editing ? <><Check size={14} /> Listo</> : <><Pencil size={14} /> Editar</>}</button>}
+          </div>
           <label className="search-mini" style={{ minWidth: 240 }}><Search size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar en ${a.nombre.split(",")[0]}…`} />{q && <button onClick={() => setQ("")} aria-label="Limpiar"><X size={14} /></button>}</label>
         </div>
         <div className="stack" style={{ gap: 8 }}>
           {ORDER.map((k) => {
-            const Q = QUAD[k]; const list = a.items[k].filter((t) => !nq || norm(t).includes(nq));
-            const isOpen = openQ[`${a.id}${k}`] || !!nq;
+            const Q = QUAD[k];
+            const list = mergeList(a.items[k], a.id, k, csA).filter((x) => (editing || !x.borrado) && (!nq || norm(x.borrado ? x.orig : x.t).includes(nq)));
+            const isOpen = openQ[`${a.id}${k}`] || !!nq || editing;
+            const ctx = { editing, dofaId: "areas", secId: a.id, k };
             return (
               <div key={k} className={`dofa-acc ${isOpen ? "open" : ""}`} style={{ "--c": Q.color }}>
                 <button className="ah" onClick={() => setOpenQ((o) => ({ ...o, [`${a.id}${k}`]: !o[`${a.id}${k}`] }))}>
-                  <Q.icon size={16} /><b>{Q.label}</b><span>{Q.verbo}</span><i>{list.length}</i><ChevronDown size={16} className="chev" />
+                  <Q.icon size={16} /><b>{Q.label}</b><span>{Q.verbo}</span><i>{list.filter((x) => !x.borrado).length}</i><ChevronDown size={16} className="chev" />
                 </button>
-                {isOpen && (list.length ? <ul className="dofa-items">{list.map((t, i) => <Item key={i} text={t} q={nq} i={i} />)}</ul> : <p className="none">Sin coincidencias.</p>)}
+                {isOpen && (list.length ? <ul className="dofa-items">{list.map((x, i) => <EditItem key={x.key} x={x} ctx={ctx} q={nq} i={i} />)}</ul> : !editing && <p className="none">Sin coincidencias.</p>)}
+                {isOpen && editing && <div style={{ padding: "0 12px 12px" }}><AddItem ctx={ctx} /></div>}
               </div>
             );
           })}
@@ -419,4 +531,4 @@ function AreasView({ userOf }) {
     </>
   );
 }
-AreasView.propTypes = { userOf: PropTypes.func };
+AreasView.propTypes = { userOf: PropTypes.func, canEdit: PropTypes.bool };
