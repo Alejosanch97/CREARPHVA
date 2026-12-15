@@ -1068,3 +1068,24 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .meta-parent span { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo); }
 .meta-parent p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-line; }
 .form .meta-parent.full { grid-column: 1 / -1; }
+
+/* =====================================================================
+   TEXTO CON ESTILO (negrita, cursiva, subrayado, resaltado)
+   ===================================================================== */
+.rich-ed { display: flex; flex-direction: column; gap: 6px; }
+.rich-bar { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(29, 35, 64, 0.05); align-self: flex-start; max-width: 100%; flex-wrap: wrap; }
+.rich-btn { width: 32px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--ink); }
+.rich-btn:hover:not(:disabled) { background: #fff; box-shadow: 0 1px 2px rgba(29, 35, 64, 0.1); }
+.rich-btn:disabled { opacity: 0.4; }
+.rich-sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(29, 35, 64, 0.15); }
+.rich-help { padding: 0 8px; font-size: 11.5px; color: var(--muted); }
+.rich-preview { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-strong, rgba(29,35,64,.2)); background: rgba(255, 255, 255, 0.6); }
+.rich-preview span { display: block; font: 600 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.rich-preview p { margin: 0; font-size: 14.5px; line-height: 1.5; white-space: pre-line; }
+mark.rich-mark { background: #ffe08a; color: inherit; padding: 0 2px; border-radius: 3px; }
+u { text-underline-offset: 2px; }
+@media (max-width: 720px) { .rich-help { display: none; } }
+/* estilos dentro de los textos de metas: en línea, mismo tamaño */
+.metas-table .meta-name small strong, .metas-table .meta-name .clamp2 strong, .metas-table .mg-text strong, .meta-parent p strong { display: inline; font-size: inherit; margin: 0; }
+.metas-table .meta-name small strong { color: var(--ink); }
+.metas-table .meta-name > .clamp2.strong { font-weight: 650; font-size: 14.5px; color: var(--ink); }

@@ -5,6 +5,8 @@ import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, Cl
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
 import AutoText from "../components/AutoText";
+import RichEditor from "../components/RichEditor";
+import { Rich, plain } from "../lib/rich";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { Avatar, Bar, Empty, Field, PeoplePicker, Semaforo, Seg, Sheet, Sparkline, Stars, toast } from "../components/ui";
 import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo, PUBLICOS, publico, publicosDe, guessPublico, matchPublico, fechasDe, conFechas, toggleVez, toggleTodo, MAX_VECES } from "../lib/phva";
@@ -74,7 +76,7 @@ export default function PhvaPlan() {
   const exportCsv = () => {
     const rows = [["Meta", "Indicador", "Fórmula", "Unidad", "Línea base", "Meta", "Sentido", "Frecuencia", "Último valor", "Cumplimiento %"]];
     const metaTxt = Object.fromEntries(s.metas.map((m) => [m.meta.Id, m.meta.Meta]));
-    s.metas.forEach((m) => rows.push([m.meta.Meta || metaTxt[m.meta.Padre_Id] || "", m.meta.Indicador, m.meta.Formula, m.meta.Unidad, m.meta.Linea_Base, m.meta.Valor_Meta, m.meta.Sentido, m.meta.Frecuencia, m.valor ?? "", m.pct == null ? "" : m.pct.toFixed(1)]));
+    s.metas.forEach((m) => rows.push([plain(m.meta.Meta || metaTxt[m.meta.Padre_Id] || ""), plain(m.meta.Indicador), m.meta.Formula, m.meta.Unidad, m.meta.Linea_Base, m.meta.Valor_Meta, m.meta.Sentido, m.meta.Frecuencia, m.valor ?? "", m.pct == null ? "" : m.pct.toFixed(1)]));
     rows.push([]); rows.push(["Fase", "Acción", "Responsable", "Fecha límite", "Estado", "Veces", "Fechas"]);
     s.acciones.forEach((a) => rows.push([a.Fase, a.Descripcion, userById(data, a.Responsable_Id)?.Nombre || "", a.Fecha_Limite, a.Estado, fechasDe(a).length, fechasDe(a).map((x) => `${x.f}${x.ok ? " ✓" : ""}`).join(" | ")]));
     const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
@@ -185,9 +187,9 @@ export default function PhvaPlan() {
                     return (
                       <tr key={m.meta.Id} className={`item ${sub ? "ind-row" : ""}`} style={{ cursor: "pointer" }} onClick={() => setMeta(m.meta)}>
                         <td className="meta-name">
-                          <strong className="clamp2">{m.meta.Indicador || m.meta.Meta}</strong>
+                          <span className="clamp2 strong"><Rich text={m.meta.Indicador || m.meta.Meta} /></span>
                           {!multi && <PubTags row={{ Publico: m.meta.Publico }} small />}
-                          <small className="clamp2">{!multi && m.meta.Meta && m.meta.Indicador ? m.meta.Meta : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small>
+                          <small className="clamp2">{!multi && m.meta.Meta && m.meta.Indicador ? <Rich text={m.meta.Meta} /> : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small>
                           {!multi && canEdit && <button className="ind-add" onClick={addInd}><Plus size={12} /> Indicador</button>}
                         </td>
                         <td className="mono muted">{fmtNum(m.meta.Linea_Base, m.meta.Unidad)}</td>
@@ -209,7 +211,7 @@ export default function PhvaPlan() {
                             <span className="mg-tag"><Layers size={12} /> Meta · {g.inds.length} indicadores</span>
                             {canEdit && <button className="ind-add" onClick={addInd}><Plus size={12} /> Indicador</button>}
                           </div>
-                          <strong className="mg-text">{g.meta.Meta || g.meta.Indicador}</strong>
+                          <span className="mg-text"><Rich text={g.meta.Meta || g.meta.Indicador} /></span>
                           <PubTags row={{ Publico: g.meta.Publico }} small />
                         </td>
                         <td><div className="stack" style={{ gap: 5 }}><div className="row between"><Semaforo pct={g.capped} /><span className="mono small strong">{pctTxt(g.capped)}</span></div><Bar pct={g.capped} color={colG} h={8} /><span className="muted tiny">{g.measured}/{g.inds.length} medidos · promedio</span></div></td>
@@ -466,7 +468,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose, onAddInd }) {
 
   const sug = SUGERENCIAS[plan.Gestion] || [];
   return (
-    <Sheet open onClose={onClose} wide title={isNew ? (padre ? "Nuevo indicador" : "Nueva meta") : d.Indicador || d.Meta} subtitle={isNew ? (padre ? "Otro indicador para medir la misma meta grande." : "Define el indicador con números para poder medirlo.") : `${padre ? "Indicador · " : ""}Meta: ${d.Sentido === "bajar" ? "≤" : "≥"} ${fmtNum(d.Valor_Meta, d.Unidad)}`}
+    <Sheet open onClose={onClose} wide title={isNew ? (padre ? "Nuevo indicador" : "Nueva meta") : <Rich text={d.Indicador || d.Meta} />} subtitle={isNew ? (padre ? "Otro indicador para medir la misma meta grande." : "Define el indicador con números para poder medirlo.") : `${padre ? "Indicador · " : ""}Meta: ${d.Sentido === "bajar" ? "≤" : "≥"} ${fmtNum(d.Valor_Meta, d.Unidad)}`}
       footer={<>{!isNew && canStructure && <button className="btn danger left" onClick={() => {
         const msg = hijos.length ? `¿Borrar la meta, sus ${hijos.length + 1} indicadores y todas sus mediciones?` : padre ? "¿Borrar este indicador y sus mediciones?" : "¿Borrar la meta y sus mediciones?";
         if (window.confirm(msg)) { hijos.forEach((h) => remove("PHVA_Metas", h.Id)); remove("PHVA_Metas", meta.Id); onClose(); }
@@ -484,11 +486,11 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose, onAddInd }) {
           )}
           <div className="form">
             {padre ? (
-              <div className="meta-parent full"><span><Layers size={13} /> Meta grande</span><p>{padre.Meta || padre.Indicador}</p></div>
+              <div className="meta-parent full"><span><Layers size={13} /> Meta grande</span><p><Rich text={padre.Meta || padre.Indicador} /></p></div>
             ) : (
-              <Field label="Meta (lo que quieres lograr)" full hint={hijos.length ? `Esta meta se mide con ${hijos.length + 1} indicadores` : "¿Una sola cifra no alcanza? Guarda y usa «Otro indicador»."}><AutoText value={d.Meta || ""} onChange={(v) => set("Meta", v)} minRows={2} placeholder="Ej. Lograr que el 92 % de los estudiantes apruebe cada periodo" /></Field>
+              <Field label="Meta (lo que quieres lograr)" full hint={hijos.length ? `Esta meta se mide con ${hijos.length + 1} indicadores` : "¿Una sola cifra no alcanza? Guarda y usa «Otro indicador»."}><RichEditor value={d.Meta || ""} onChange={(v) => set("Meta", v)} minRows={2} placeholder="Ej. Lograr que el 92 % de los estudiantes apruebe cada periodo" /></Field>
             )}
-            <Field label={padre || hijos.length ? "Indicador" : "Indicador (nombre corto)"} full><AutoText value={d.Indicador || ""} onChange={(v) => set("Indicador", v)} minRows={1} placeholder="Ej. % de aprobación por periodo" /></Field>
+            <Field label={padre || hijos.length ? "Indicador" : "Indicador (nombre corto)"} full><RichEditor value={d.Indicador || ""} onChange={(v) => set("Indicador", v)} minRows={1} placeholder="Ej. % de aprobación por periodo" /></Field>
             <Field label="Fórmula" full><input value={d.Formula || ""} onChange={(e) => set("Formula", e.target.value)} placeholder="Ej. Aprobados / evaluados × 100" /></Field>
             <Field label="Unidad">
               <select value={d.Unidad || "%"} onChange={(e) => set("Unidad", e.target.value)}><option value="%">Porcentaje (%)</option><option value="#">Número (#)</option><option value="$">Pesos ($)</option><option value="días">Días</option><option value="horas">Horas</option><option value="puntos">Puntos</option></select>
@@ -502,7 +504,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose, onAddInd }) {
               <select value={d.Frecuencia || "periodo"} onChange={(e) => set("Frecuencia", e.target.value)}>{FRECUENCIAS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select>
             </Field>
             <Field label={padre ? "Peso dentro de la meta" : "Peso en el plan"} hint="1 = normal, 2 = doble importancia"><input type="number" min="1" max="10" value={d.Peso ?? 1} onChange={(e) => set("Peso", e.target.value)} /></Field>
-            <Field label="¿Para quién es esta meta?" full><PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(`${d.Meta || ""} ${d.Indicador || ""}`)} /></Field>
+            <Field label="¿Para quién es esta meta?" full><PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(plain(`${d.Meta || ""} ${d.Indicador || ""}`))} /></Field>
             <Field label="Responsable de medir" full><PeoplePicker single users={data.users} value={d.Responsable_Id ? [d.Responsable_Id] : []} onChange={(v) => set("Responsable_Id", v[0] || "")} /></Field>
           </div>
         </fieldset>
@@ -618,7 +620,7 @@ function AccionSheet({ accion, canEdit, onClose }) {
           <datalist id="lineas-phva">{lineas.map((l) => <option key={l} value={l} />)}</datalist>
         </Field>
         <Field label="Meta relacionada (opcional)" full>
-          <select value={d.Meta_Id || ""} onChange={(e) => set("Meta_Id", e.target.value)}><option value="">—</option>{metas.map((m) => <option key={m.Id} value={m.Id}>{m.Padre_Id ? "↳ " : ""}{m.Indicador || m.Meta}</option>)}</select>
+          <select value={d.Meta_Id || ""} onChange={(e) => set("Meta_Id", e.target.value)}><option value="">—</option>{metas.map((m) => <option key={m.Id} value={m.Id}>{m.Padre_Id ? "↳ " : ""}{plain(m.Indicador || m.Meta)}</option>)}</select>
         </Field>
         <Field label="Evidencia (enlace)" full hint="Drive, documento, foto…"><input type="url" value={d.Evidencia || ""} onChange={(e) => set("Evidencia", e.target.value)} placeholder="https://drive.google.com/…" /></Field>
         {d.Evidencia && <a className="btn soft sm" href={d.Evidencia} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}><Link2 size={14} /> Abrir evidencia</a>}

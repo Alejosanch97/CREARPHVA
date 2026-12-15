@@ -9,6 +9,7 @@ import { Avatar, Bar, Empty, Ring, Semaforo, Seg, Stars } from "../components/ui
 import { planStats, semaforo, SEMAFORO, FASES, pctTxt } from "../lib/phva";
 import { GESTIONES, gestion } from "../config";
 import { list, norm } from "../lib/util";
+import { Rich } from "../lib/rich";
 import { PlanSheet } from "./PhvaPlan";
 
 const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
@@ -315,7 +316,7 @@ function Institutional({ items, open }) {
           {!risky.length ? <Empty icon={<TrendingUp />} title="Ninguna meta en rojo" text="Todas las metas medidas están por encima del 70 %." /> : risky.map((m) => (
             <button key={m.meta.Id} className="list-item" style={{ width: "100%", textAlign: "left" }} onClick={() => open(m.plan.Id)}>
               <Avatar user={userById(data, m.plan.Owner_Id)} size={30} />
-              <div className="grow"><div className="strong ellipsis">{m.meta.Indicador || m.meta.Meta}</div><div className="muted small ellipsis">{m.plan.Titulo}</div></div>
+              <div className="grow"><div className="strong ellipsis"><Rich text={m.meta.Indicador || m.meta.Meta} /></div><div className="muted small ellipsis">{m.plan.Titulo}</div></div>
               <Semaforo pct={m.capped} />
             </button>
           ))}
