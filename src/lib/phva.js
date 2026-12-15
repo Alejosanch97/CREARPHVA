@@ -71,9 +71,20 @@ export function planStats(plan, d) {
   const evals = (d.evaluaciones || []).filter((e) => e.Plan_Id === plan.Id);
 
   const ms = metas.map((m) => ({ meta: m, ...metaStatus(m, meds) }));
-  const measured = ms.filter((x) => x.capped != null);
-  const wsum = measured.reduce((s, x) => s + (Number(x.meta.Peso) || 1), 0);
-  const metasPct = measured.length ? measured.reduce((s, x) => s + x.capped * (Number(x.meta.Peso) || 1), 0) / wsum : null;
+  // metas grandes con varios indicadores: las filas con Padre_Id son indicadores extra de su meta
+  const byId = Object.fromEntries(ms.map((x) => [x.meta.Id, x]));
+  const esHijo = (x) => !!(x.meta.Padre_Id && byId[x.meta.Padre_Id] && !byId[x.meta.Padre_Id].meta.Padre_Id);
+  const grupos = ms.filter((x) => !esHijo(x)).map((x) => ({ meta: x.meta, inds: [x] }));
+  ms.filter(esHijo).forEach((x) => grupos.find((g) => g.meta.Id === x.meta.Padre_Id)?.inds.push(x));
+  grupos.forEach((g) => {
+    const m = g.inds.filter((i) => i.capped != null);
+    const w = m.reduce((a, i) => a + (Number(i.meta.Peso) || 1), 0);
+    g.measured = m.length;
+    g.capped = m.length ? m.reduce((a, i) => a + i.capped * (Number(i.meta.Peso) || 1), 0) / w : null;
+  });
+  const measured = grupos.filter((g) => g.capped != null);
+  const wsum = measured.reduce((s, g) => s + (Number(g.meta.Peso) || 1), 0);
+  const metasPct = measured.length ? measured.reduce((s, g) => s + g.capped * (Number(g.meta.Peso) || 1), 0) / wsum : null;
 
   const fases = {};
   ["P", "H", "V", "A"].forEach((f) => {
@@ -93,7 +104,7 @@ export function planStats(plan, d) {
   const vencidas = acc.filter((a) => a.Estado !== "hecha" && a.Fecha_Limite && a.Fecha_Limite < new Date().toISOString().slice(0, 10)).length;
 
   return {
-    metas: ms, metasCount: metas.length, measured: measured.length, metasPct, accionesPct, fases, indice,
+    metas: ms, grupos, metasCount: grupos.length, indCount: ms.length, measured: measured.length, metasPct, accionesPct, fases, indice,
     acciones: acc, accDone, vencidas, evals,
     evalAuto: avg(evals.filter((e) => e.Tipo === "auto")), evalExt: avg(ext), evalCount: ext.length,
   };

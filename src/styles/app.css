@@ -1050,3 +1050,21 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .ev-desc { margin: 0; font-size: 13px; line-height: 1.45; color: #2f3552; white-space: pre-line; overflow-wrap: anywhere; }
 .ev-desc.short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cal-ev.personal { border-top-color: transparent !important; border-bottom-color: transparent !important; border-right: 0 !important; }
+
+/* =====================================================================
+   PHVA · METAS CON VARIOS INDICADORES
+   ===================================================================== */
+.metas-table tr.meta-group td { background: color-mix(in srgb, var(--indigo) 6%, rgba(255, 255, 255, 0.85)); border-top: 2px solid color-mix(in srgb, var(--indigo) 25%, transparent); padding-top: 12px; padding-bottom: 12px; vertical-align: top; }
+.mg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mg-tag { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo); }
+.mg-text { display: block; font-family: var(--display); font-size: 15.5px; line-height: 1.3; font-weight: 600; white-space: pre-line; }
+.metas-table tr.ind-row td:first-child { padding-left: 30px; position: relative; }
+.metas-table tr.ind-row td:first-child::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--indigo) 30%, transparent); }
+.metas-table tr.ind-row td:first-child::after { content: ""; position: absolute; left: 14px; top: 22px; width: 10px; height: 2px; background: color-mix(in srgb, var(--indigo) 30%, transparent); }
+.ind-add { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 650; color: var(--indigo); background: rgba(59, 91, 165, 0.08); border: 1px dashed rgba(59, 91, 165, 0.35); }
+.ind-add:hover { background: rgba(59, 91, 165, 0.16); }
+.mg-head .ind-add { margin-top: 0; margin-left: auto; }
+.meta-parent { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--indigo) 7%, white); border: 1px solid color-mix(in srgb, var(--indigo) 22%, transparent); }
+.meta-parent span { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo); }
+.meta-parent p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+.form .meta-parent.full { grid-column: 1 / -1; }

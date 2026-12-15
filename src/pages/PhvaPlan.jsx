@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X, Repeat2, Minus, CalendarPlus, Eye } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, Target, Star, CalendarClock, Link2, ClipboardCheck, Sparkles, Download, Search, Columns3, ListTree, Wand2, X, Repeat2, Minus, CalendarPlus, Eye, Layers } from "lucide-react";
 import PageHead from "../components/PageHead";
 import PhvaWheel from "../components/PhvaWheel";
+import AutoText from "../components/AutoText";
 import { useApp, userById, isAdmin } from "../lib/store";
 import { Avatar, Bar, Empty, Field, PeoplePicker, Semaforo, Seg, Sheet, Sparkline, Stars, toast } from "../components/ui";
 import { planStats, FASES, FASE_FIELD, FRECUENCIAS, periodsFor, periodLabel, cumplimiento, fmtNum, pctTxt, SEMAFORO, semaforo, PUBLICOS, publico, publicosDe, guessPublico, matchPublico, fechasDe, conFechas, toggleVez, toggleTodo, MAX_VECES } from "../lib/phva";
@@ -56,6 +57,8 @@ export default function PhvaPlan() {
   const canEdit = (isAdmin(me) && !me.Supervisor) || plan.Owner_Id === me.User_Id;
   const soloLectura = !canEdit && !!me.Supervisor;
   const g = gestion(plan.Gestion);
+  // nuevo indicador para una meta grande (hereda unidad, frecuencia y público)
+  const nuevoIndicador = (padre) => ({ Plan_Id: plan.Id, Padre_Id: padre.Id, Unidad: padre.Unidad || "%", Sentido: padre.Sentido || "subir", Frecuencia: padre.Frecuencia || "periodo", Peso: 1, Responsable_Id: padre.Responsable_Id || me.User_Id, Orden: padre.Orden, Publico: padre.Publico });
   const owner = userById(data, plan.Owner_Id);
   const grupo = data.grupos.find((x) => x.Id === plan.Grupo_Id);
   const myEval = s.evals.find((e) => e.Evaluador_Id === me.User_Id);
@@ -70,7 +73,8 @@ export default function PhvaPlan() {
 
   const exportCsv = () => {
     const rows = [["Meta", "Indicador", "Fórmula", "Unidad", "Línea base", "Meta", "Sentido", "Frecuencia", "Último valor", "Cumplimiento %"]];
-    s.metas.forEach((m) => rows.push([m.meta.Meta, m.meta.Indicador, m.meta.Formula, m.meta.Unidad, m.meta.Linea_Base, m.meta.Valor_Meta, m.meta.Sentido, m.meta.Frecuencia, m.valor ?? "", m.pct == null ? "" : m.pct.toFixed(1)]));
+    const metaTxt = Object.fromEntries(s.metas.map((m) => [m.meta.Id, m.meta.Meta]));
+    s.metas.forEach((m) => rows.push([m.meta.Meta || metaTxt[m.meta.Padre_Id] || "", m.meta.Indicador, m.meta.Formula, m.meta.Unidad, m.meta.Linea_Base, m.meta.Valor_Meta, m.meta.Sentido, m.meta.Frecuencia, m.valor ?? "", m.pct == null ? "" : m.pct.toFixed(1)]));
     rows.push([]); rows.push(["Fase", "Acción", "Responsable", "Fecha límite", "Estado", "Veces", "Fechas"]);
     s.acciones.forEach((a) => rows.push([a.Fase, a.Descripcion, userById(data, a.Responsable_Id)?.Nombre || "", a.Fecha_Limite, a.Estado, fechasDe(a).length, fechasDe(a).map((x) => `${x.f}${x.ok ? " ✓" : ""}`).join(" | ")]));
     const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
@@ -171,20 +175,48 @@ export default function PhvaPlan() {
             <table className="metas-table" style={{ minWidth: 820 }}>
               <thead><tr><th>Meta / indicador</th><th>Línea base</th><th>Meta</th><th>Último</th><th style={{ width: 170 }}>Cumplimiento</th><th>Tendencia</th><th>Resp.</th></tr></thead>
               <tbody>
-                {s.metas.filter((m) => matchPublico(m.meta, pub)).map((m) => {
-                  const col = SEMAFORO[semaforo(m.capped)].color;
-                  const per = periodsFor(m.meta.Frecuencia, plan.Anio);
-                  const pts = m.serie.map((x) => ({ v: Number(x.Valor), label: periodLabel(x.Periodo), txt: fmtNum(x.Valor, m.meta.Unidad) }));
+                {s.grupos.filter((g) => matchPublico(g.meta, pub) || g.inds.some((m) => matchPublico(m.meta, pub))).map((g) => {
+                  const multi = g.inds.length > 1;
+                  const addInd = (e) => { e.stopPropagation(); setMeta(nuevoIndicador(g.meta)); };
+                  const fila = (m, sub) => {
+                    const col = SEMAFORO[semaforo(m.capped)].color;
+                    const per = periodsFor(m.meta.Frecuencia, plan.Anio);
+                    const pts = m.serie.map((x) => ({ v: Number(x.Valor), label: periodLabel(x.Periodo), txt: fmtNum(x.Valor, m.meta.Unidad) }));
+                    return (
+                      <tr key={m.meta.Id} className={`item ${sub ? "ind-row" : ""}`} style={{ cursor: "pointer" }} onClick={() => setMeta(m.meta)}>
+                        <td className="meta-name">
+                          <strong className="clamp2">{m.meta.Indicador || m.meta.Meta}</strong>
+                          {!multi && <PubTags row={{ Publico: m.meta.Publico }} small />}
+                          <small className="clamp2">{!multi && m.meta.Meta && m.meta.Indicador ? m.meta.Meta : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small>
+                          {!multi && canEdit && <button className="ind-add" onClick={addInd}><Plus size={12} /> Indicador</button>}
+                        </td>
+                        <td className="mono muted">{fmtNum(m.meta.Linea_Base, m.meta.Unidad)}</td>
+                        <td className="mono strong">{m.meta.Sentido === "bajar" ? "≤ " : "≥ "}{fmtNum(m.meta.Valor_Meta, m.meta.Unidad)}</td>
+                        <td className="mono strong">{fmtNum(m.valor, m.meta.Unidad)}{m.last && <div className="muted tiny">{periodLabel(m.last.Periodo)}</div>}</td>
+                        <td><div className="stack" style={{ gap: 5 }}><div className="row between"><Semaforo pct={m.capped} /><span className="mono small strong">{pctTxt(m.pct)}</span></div><Bar pct={m.capped} color={col} h={6} /></div></td>
+                        <td><Sparkline points={pts} color={gestion(plan.Gestion).color} target={Number(m.meta.Valor_Meta)} /></td>
+                        <td>{m.meta.Responsable_Id ? <Avatar user={userById(data, m.meta.Responsable_Id)} size={26} /> : <span className="muted">—</span>}</td>
+                      </tr>
+                    );
+                  };
+                  if (!multi) return fila(g.inds[0], false);
+                  const colG = SEMAFORO[semaforo(g.capped)].color;
                   return (
-                    <tr key={m.meta.Id} className="item" style={{ cursor: "pointer" }} onClick={() => setMeta(m.meta)}>
-                      <td className="meta-name"><strong className="clamp2">{m.meta.Indicador || m.meta.Meta}</strong><PubTags row={{ Publico: m.meta.Publico }} small /><small className="clamp2">{m.meta.Meta && m.meta.Indicador ? m.meta.Meta : m.meta.Formula} · {FRECUENCIAS.find((f) => f.id === m.meta.Frecuencia)?.short} · {m.serie.length}/{per.length} periodos</small></td>
-                      <td className="mono muted">{fmtNum(m.meta.Linea_Base, m.meta.Unidad)}</td>
-                      <td className="mono strong">{m.meta.Sentido === "bajar" ? "≤ " : "≥ "}{fmtNum(m.meta.Valor_Meta, m.meta.Unidad)}</td>
-                      <td className="mono strong">{fmtNum(m.valor, m.meta.Unidad)}{m.last && <div className="muted tiny">{periodLabel(m.last.Periodo)}</div>}</td>
-                      <td><div className="stack" style={{ gap: 5 }}><div className="row between"><Semaforo pct={m.capped} /><span className="mono small strong">{pctTxt(m.pct)}</span></div><Bar pct={m.capped} color={col} h={6} /></div></td>
-                      <td><Sparkline points={pts} color={g.color} target={Number(m.meta.Valor_Meta)} /></td>
-                      <td>{m.meta.Responsable_Id ? <Avatar user={userById(data, m.meta.Responsable_Id)} size={26} /> : <span className="muted">—</span>}</td>
-                    </tr>
+                    <Fragment key={g.meta.Id}>
+                      <tr className="meta-group" onClick={() => setMeta(g.meta)} style={{ cursor: "pointer" }}>
+                        <td colSpan={4}>
+                          <div className="mg-head">
+                            <span className="mg-tag"><Layers size={12} /> Meta · {g.inds.length} indicadores</span>
+                            {canEdit && <button className="ind-add" onClick={addInd}><Plus size={12} /> Indicador</button>}
+                          </div>
+                          <strong className="mg-text">{g.meta.Meta || g.meta.Indicador}</strong>
+                          <PubTags row={{ Publico: g.meta.Publico }} small />
+                        </td>
+                        <td><div className="stack" style={{ gap: 5 }}><div className="row between"><Semaforo pct={g.capped} /><span className="mono small strong">{pctTxt(g.capped)}</span></div><Bar pct={g.capped} color={colG} h={8} /><span className="muted tiny">{g.measured}/{g.inds.length} medidos · promedio</span></div></td>
+                        <td colSpan={2} />
+                      </tr>
+                      {g.inds.map((m) => fila(m, true))}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -215,7 +247,7 @@ export default function PhvaPlan() {
       </section>
 
       {edit && <PlanSheet plan={plan} onClose={() => setEdit(false)} onDeleted={() => nav("/app/phva")} />}
-      {meta && <MetaSheet meta={meta} plan={plan} canEdit={canEdit || meta.Responsable_Id === me.User_Id} canStructure={canEdit} onClose={() => setMeta(null)} />}
+      {meta && <MetaSheet key={meta.Id || `new-${meta.Padre_Id || ""}`} meta={meta} plan={plan} canEdit={canEdit || meta.Responsable_Id === me.User_Id} canStructure={canEdit} onClose={() => setMeta(null)} onAddInd={(padre) => setMeta(nuevoIndicador(padre))} />}
       {accion && <AccionSheet accion={accion} canEdit={canEdit} onClose={() => setAccion(null)} />}
       {evalOpen && <EvalSheet plan={plan} current={myEval} onClose={() => setEvalOpen(false)} />}
       {phaseText && (
@@ -396,9 +428,11 @@ export function PlanSheet({ plan, onClose, onCreated, onDeleted }) {
 }
 PlanSheet.propTypes = { plan: PropTypes.object, onClose: PropTypes.func, onCreated: PropTypes.func, onDeleted: PropTypes.func };
 
-function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
+function MetaSheet({ meta, plan, canEdit, canStructure, onClose, onAddInd }) {
   const { data, save, remove } = useApp();
   const isNew = !meta.Id;
+  const padre = meta.Padre_Id ? (data.metas || []).find((m) => m.Id === meta.Padre_Id) : null;
+  const hijos = meta.Id && !meta.Padre_Id ? (data.metas || []).filter((m) => m.Padre_Id === meta.Id) : [];
   const [d, setD] = useState(meta);
   const [tab, setTab] = useState(isNew ? "def" : "med");
   const [vals, setVals] = useState(() => {
@@ -411,7 +445,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
 
   const submit = () => {
     if (canStructure) {
-      if (!(d.Indicador || d.Meta)?.trim()) return toast("Escribe la meta o el indicador.", "error");
+      if (padre ? !d.Indicador?.trim() : !(d.Indicador || d.Meta)?.trim()) return toast(padre ? "Escribe el nombre del indicador." : "Escribe la meta o el indicador.", "error");
       if (d.Valor_Meta === "" || d.Valor_Meta == null || isNaN(Number(d.Valor_Meta))) return toast("El valor meta debe ser un número.", "error");
     }
     const metaId = canStructure ? save("PHVA_Metas", { ...d, Valor_Meta: Number(d.Valor_Meta), Linea_Base: d.Linea_Base === "" || d.Linea_Base == null ? "" : Number(d.Linea_Base), Peso: Number(d.Peso) || 1 }) : meta.Id;
@@ -426,26 +460,35 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
       if (prev && Number(prev.Valor) === Number(v)) return;
       save("PHVA_Mediciones", { Id: prev?.Id || uid("V"), Meta_Id: metaId, Plan_Id: plan.Id, Periodo: per, Valor: Number(v) });
     });
-    toast(isNew ? "Meta creada" : "Meta actualizada", "ok");
+    toast(isNew ? (padre ? "Indicador agregado a la meta" : "Meta creada") : padre ? "Indicador actualizado" : "Meta actualizada", "ok");
     onClose();
   };
 
   const sug = SUGERENCIAS[plan.Gestion] || [];
   return (
-    <Sheet open onClose={onClose} wide title={isNew ? "Nueva meta" : d.Indicador || d.Meta} subtitle={isNew ? "Define el indicador con números para poder medirlo." : `Meta: ${d.Sentido === "bajar" ? "≤" : "≥"} ${fmtNum(d.Valor_Meta, d.Unidad)}`}
-      footer={<>{!isNew && canStructure && <button className="btn danger left" onClick={() => { if (window.confirm("¿Borrar la meta y sus mediciones?")) { remove("PHVA_Metas", meta.Id); onClose(); } }}><Trash2 size={15} /> Borrar</button>}<button className="btn ghost" onClick={onClose}>Cancelar</button>{canEdit && <button className="btn primary" onClick={submit}>Guardar</button>}</>}>
+    <Sheet open onClose={onClose} wide title={isNew ? (padre ? "Nuevo indicador" : "Nueva meta") : d.Indicador || d.Meta} subtitle={isNew ? (padre ? "Otro indicador para medir la misma meta grande." : "Define el indicador con números para poder medirlo.") : `${padre ? "Indicador · " : ""}Meta: ${d.Sentido === "bajar" ? "≤" : "≥"} ${fmtNum(d.Valor_Meta, d.Unidad)}`}
+      footer={<>{!isNew && canStructure && <button className="btn danger left" onClick={() => {
+        const msg = hijos.length ? `¿Borrar la meta, sus ${hijos.length + 1} indicadores y todas sus mediciones?` : padre ? "¿Borrar este indicador y sus mediciones?" : "¿Borrar la meta y sus mediciones?";
+        if (window.confirm(msg)) { hijos.forEach((h) => remove("PHVA_Metas", h.Id)); remove("PHVA_Metas", meta.Id); onClose(); }
+      }}><Trash2 size={15} /> Borrar</button>}
+        {!isNew && !padre && canStructure && onAddInd && <button className="btn soft" onClick={() => onAddInd(meta)}><Plus size={15} /> Otro indicador</button>}
+        <button className="btn ghost" onClick={onClose}>Cancelar</button>{canEdit && <button className="btn primary" onClick={submit}>Guardar</button>}</>}>
       {!isNew && <div style={{ marginBottom: 14 }}><Seg value={tab} onChange={setTab} options={[{ id: "med", label: "Registrar mediciones" }, { id: "def", label: "Definición" }]} /></div>}
       {tab === "def" ? (
         <fieldset disabled={!canStructure} style={{ border: 0, padding: 0, margin: 0 }}>
-          {isNew && sug.length > 0 && (
+          {isNew && !padre && sug.length > 0 && (
             <div style={{ marginBottom: 14 }}>
               <div className="section-title" style={{ marginTop: 0 }}><Sparkles size={13} /> Ideas para {gestion(plan.Gestion).label.toLowerCase()}</div>
               <div className="row wrap">{sug.map((x) => <button type="button" key={x.Indicador} className="btn soft sm" onClick={() => setD((y) => ({ ...y, ...x }))}>{x.Indicador}</button>)}</div>
             </div>
           )}
           <div className="form">
-            <Field label="Meta (lo que quieres lograr)" full><textarea style={{ minHeight: 64 }} value={d.Meta || ""} onChange={(e) => set("Meta", e.target.value)} placeholder="Ej. Lograr que el 92 % de los estudiantes apruebe cada periodo" /></Field>
-            <Field label="Indicador (nombre corto)" full><input value={d.Indicador || ""} onChange={(e) => set("Indicador", e.target.value)} placeholder="Ej. % de aprobación por periodo" /></Field>
+            {padre ? (
+              <div className="meta-parent full"><span><Layers size={13} /> Meta grande</span><p>{padre.Meta || padre.Indicador}</p></div>
+            ) : (
+              <Field label="Meta (lo que quieres lograr)" full hint={hijos.length ? `Esta meta se mide con ${hijos.length + 1} indicadores` : "¿Una sola cifra no alcanza? Guarda y usa «Otro indicador»."}><AutoText value={d.Meta || ""} onChange={(v) => set("Meta", v)} minRows={2} placeholder="Ej. Lograr que el 92 % de los estudiantes apruebe cada periodo" /></Field>
+            )}
+            <Field label={padre || hijos.length ? "Indicador" : "Indicador (nombre corto)"} full><AutoText value={d.Indicador || ""} onChange={(v) => set("Indicador", v)} minRows={1} placeholder="Ej. % de aprobación por periodo" /></Field>
             <Field label="Fórmula" full><input value={d.Formula || ""} onChange={(e) => set("Formula", e.target.value)} placeholder="Ej. Aprobados / evaluados × 100" /></Field>
             <Field label="Unidad">
               <select value={d.Unidad || "%"} onChange={(e) => set("Unidad", e.target.value)}><option value="%">Porcentaje (%)</option><option value="#">Número (#)</option><option value="$">Pesos ($)</option><option value="días">Días</option><option value="horas">Horas</option><option value="puntos">Puntos</option></select>
@@ -458,7 +501,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
             <Field label="Frecuencia de medición">
               <select value={d.Frecuencia || "periodo"} onChange={(e) => set("Frecuencia", e.target.value)}>{FRECUENCIAS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select>
             </Field>
-            <Field label="Peso en el plan" hint="1 = normal, 2 = doble importancia"><input type="number" min="1" max="10" value={d.Peso ?? 1} onChange={(e) => set("Peso", e.target.value)} /></Field>
+            <Field label={padre ? "Peso dentro de la meta" : "Peso en el plan"} hint="1 = normal, 2 = doble importancia"><input type="number" min="1" max="10" value={d.Peso ?? 1} onChange={(e) => set("Peso", e.target.value)} /></Field>
             <Field label="¿Para quién es esta meta?" full><PubPicker value={publicosDe(d)} onChange={(v) => set("Publico", v)} suggest={guessPublico(`${d.Meta || ""} ${d.Indicador || ""}`)} /></Field>
             <Field label="Responsable de medir" full><PeoplePicker single users={data.users} value={d.Responsable_Id ? [d.Responsable_Id] : []} onChange={(v) => set("Responsable_Id", v[0] || "")} /></Field>
           </div>
@@ -487,7 +530,7 @@ function MetaSheet({ meta, plan, canEdit, canStructure, onClose }) {
     </Sheet>
   );
 }
-MetaSheet.propTypes = { meta: PropTypes.object, plan: PropTypes.object, canEdit: PropTypes.bool, canStructure: PropTypes.bool, onClose: PropTypes.func };
+MetaSheet.propTypes = { meta: PropTypes.object, plan: PropTypes.object, canEdit: PropTypes.bool, canStructure: PropTypes.bool, onClose: PropTypes.func, onAddInd: PropTypes.func };
 
 /* puntitos de cada vez: clic = marcar esa fecha */
 function OccDots({ a, disabled, onToggle }) {
@@ -575,7 +618,7 @@ function AccionSheet({ accion, canEdit, onClose }) {
           <datalist id="lineas-phva">{lineas.map((l) => <option key={l} value={l} />)}</datalist>
         </Field>
         <Field label="Meta relacionada (opcional)" full>
-          <select value={d.Meta_Id || ""} onChange={(e) => set("Meta_Id", e.target.value)}><option value="">—</option>{metas.map((m) => <option key={m.Id} value={m.Id}>{m.Indicador || m.Meta}</option>)}</select>
+          <select value={d.Meta_Id || ""} onChange={(e) => set("Meta_Id", e.target.value)}><option value="">—</option>{metas.map((m) => <option key={m.Id} value={m.Id}>{m.Padre_Id ? "↳ " : ""}{m.Indicador || m.Meta}</option>)}</select>
         </Field>
         <Field label="Evidencia (enlace)" full hint="Drive, documento, foto…"><input type="url" value={d.Evidencia || ""} onChange={(e) => set("Evidencia", e.target.value)} placeholder="https://drive.google.com/…" /></Field>
         {d.Evidencia && <a className="btn soft sm" href={d.Evidencia} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}><Link2 size={14} /> Abrir evidencia</a>}

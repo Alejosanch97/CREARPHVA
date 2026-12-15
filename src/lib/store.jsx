@@ -27,7 +27,7 @@ export const TABLE_KEY = {
 const CASCADE = {
   Proyectos: [["tareas", "Proyecto_Id"], ["sprints", "Proyecto_Id"]],
   PHVA_Planes: [["metas", "Plan_Id"], ["mediciones", "Plan_Id"], ["acciones", "Plan_Id"], ["evaluaciones", "Plan_Id"]],
-  PHVA_Metas: [["mediciones", "Meta_Id"]],
+  PHVA_Metas: [["mediciones", "Meta_Id"], ["metas", "Padre_Id"]],
 };
 
 const readJSON = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch { return fb; } };
