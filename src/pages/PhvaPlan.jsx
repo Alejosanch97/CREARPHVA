@@ -177,8 +177,9 @@ export default function PhvaPlan() {
             <table className="metas-table" style={{ minWidth: 820 }}>
               <thead><tr><th>Meta / indicador</th><th>Línea base</th><th>Meta</th><th>Último</th><th style={{ width: 170 }}>Cumplimiento</th><th>Tendencia</th><th>Resp.</th></tr></thead>
               <tbody>
-                {s.grupos.filter((g) => matchPublico(g.meta, pub) || g.inds.some((m) => matchPublico(m.meta, pub))).map((g) => {
-                  const multi = g.inds.length > 1;
+                {s.grupos.filter((g) => matchPublico(g.meta, pub) || g.inds.some((m) => matchPublico(m.meta, pub))).map((g, _i, arr) => {
+                  // si el plan usa metas con varios indicadores, todas se ven como "Meta" (aunque tengan 1 solo indicador)
+                  const multi = g.inds.length > 1 || arr.some((x) => x.inds.length > 1);
                   const addInd = (e) => { e.stopPropagation(); setMeta(nuevoIndicador(g.meta)); };
                   const fila = (m, sub) => {
                     const col = SEMAFORO[semaforo(m.capped)].color;
@@ -208,7 +209,7 @@ export default function PhvaPlan() {
                       <tr className="meta-group" onClick={() => setMeta(g.meta)} style={{ cursor: "pointer" }}>
                         <td colSpan={4}>
                           <div className="mg-head">
-                            <span className="mg-tag"><Layers size={12} /> Meta · {g.inds.length} indicadores</span>
+                            <span className="mg-tag"><Layers size={12} /> Meta · {g.inds.length} {g.inds.length === 1 ? "indicador" : "indicadores"}</span>
                             {canEdit && <button className="ind-add" onClick={addInd}><Plus size={12} /> Indicador</button>}
                           </div>
                           <span className="mg-text"><Rich text={g.meta.Meta || g.meta.Indicador} /></span>
