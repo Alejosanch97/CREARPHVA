@@ -1057,7 +1057,8 @@ button.dofa-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -1
 .metas-table tr.meta-group td { background: color-mix(in srgb, var(--indigo) 6%, rgba(255, 255, 255, 0.85)); border-top: 2px solid color-mix(in srgb, var(--indigo) 25%, transparent); padding-top: 12px; padding-bottom: 12px; vertical-align: top; }
 .mg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .mg-tag { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo); }
-.mg-text { display: block; font-family: var(--display); font-size: 15.5px; line-height: 1.3; font-weight: 600; white-space: pre-line; }
+.mg-text { display: block; font-family: var(--display); font-size: 15.5px; line-height: 1.35; font-weight: 400; white-space: pre-line; }
+.metas-table .mg-text strong { font-weight: 700; }
 .metas-table tr.ind-row td:first-child { padding-left: 30px; position: relative; }
 .metas-table tr.ind-row td:first-child::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--indigo) 30%, transparent); }
 .metas-table tr.ind-row td:first-child::after { content: ""; position: absolute; left: 14px; top: 22px; width: 10px; height: 2px; background: color-mix(in srgb, var(--indigo) 30%, transparent); }
@@ -1089,3 +1090,9 @@ u { text-underline-offset: 2px; }
 .metas-table .meta-name small strong, .metas-table .meta-name .clamp2 strong, .metas-table .mg-text strong, .meta-parent p strong { display: inline; font-size: inherit; margin: 0; }
 .metas-table .meta-name small strong { color: var(--ink); }
 .metas-table .meta-name > .clamp2.strong { font-weight: 650; font-size: 14.5px; color: var(--ink); }
+
+/* editor visual de texto con estilo */
+.rich-input { white-space: pre-wrap; word-break: break-word; line-height: 1.5; cursor: text; outline: none; height: auto; overflow: visible; }
+.rich-input:empty::before { content: attr(data-placeholder); color: var(--faint, #9aa0b4); pointer-events: none; }
+.rich-input b, .rich-input strong { font-weight: 700; }
+.rich-input[contenteditable="false"] { opacity: .6; cursor: default; }
