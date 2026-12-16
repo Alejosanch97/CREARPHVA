@@ -2423,7 +2423,7 @@
   "email": "alejocrear@gmail.com",
   "rol": "Dirección Administrativa",
   "titulo": "DOFA – Gestión Administrativa",
-  "subtitulo": "Gestión del personal, gestión económica y recursos físicos · Encuestas de docentes, familias y estudiantes 2026",
+  "subtitulo": "Gestión del talento humano, gestión económica y recursos físicos · Diagnóstico 2026 para el plan 2027",
   "gestion": "directiva",
   "orden": [
    "F",
@@ -2444,31 +2444,31 @@
     "titulo": "Gestión del talento humano",
     "preguntas": [],
     "evidencias": [
-     "Encuesta de satisfacción de docentes y coordinadores 2026 (20 respuestas) y encuestas de familias y estudiantes 2026."
+     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
     ],
     "items": {
      "F": [
-      "Un equipo feliz\nEl 100 % de docentes y coordinadores se siente feliz trabajando en CREAR y el 45 % se siente «muy feliz» (4,45 de 5).\nPara 2027: Es la base que la gestión del personal debe cuidar en cada decisión sobre contratos, turnos, cargas y espacios.",
-      "Secretaría y Dirección Administrativa, las mejor valoradas por el equipo\nEn la encuesta docente, Secretaría Administrativa obtiene 100 % con calificación perfecta (5,0) y Dirección Administrativa 95 % (4,85). Las familias también dan 93,7 % a Secretaría Administrativa, con 0 % de insatisfechos.\nPara 2027: Mantener el estilo de atención cercana y replicarlo en todos los trámites del personal.",
-      "Condiciones laborales claras\nLa jornada laboral y el conocimiento del salario alcanzan el 95 % y el conocimiento de funciones el 90 %.\nPara 2027: Sostener la claridad desde la contratación y la inducción, y dejarla por escrito.",
-      "Bienestar que se siente\nEstímulos, premios, celebraciones, almuerzos y actividades de bienestar tienen 95 % de satisfacción (4,45 de 5).\nPara 2027: Mantener premios y celebraciones dentro del presupuesto y articularlos con el plan de bienestar laboral.",
-      "Personal de apoyo bien valorado\nEnfermería obtiene 81 % en bachillerato y 91 % en primaria 1°–3° según los estudiantes, y 80 % según el equipo docente.\nPara 2027: Asegurar la continuidad y la dotación del personal de apoyo."
+      "Clima laboral positivo y sentido de pertenencia\nEl equipo de docentes y coordinadores se siente a gusto trabajando en CREAR. Existe un ambiente de compañerismo y respeto que favorece la permanencia y el compromiso con el proyecto institucional.",
+      "Atención administrativa cercana y confiable\nSecretaría Administrativa y Dirección Administrativa son reconocidas por su trato oportuno, respetuoso y resolutivo frente a las necesidades del personal y de las familias.",
+      "Condiciones laborales claras\nLa jornada, el salario y las funciones de cada cargo se conocen y se cumplen, lo que da estabilidad y confianza al personal.",
+      "Cultura de reconocimiento y bienestar\nEl colegio mantiene estímulos, celebraciones y actividades de bienestar que el equipo valora y que fortalecen la motivación.",
+      "Personal de apoyo comprometido\nLos servicios de apoyo, como enfermería y servicios generales, cumplen un papel clave en el funcionamiento diario y son bien valorados por la comunidad."
      ],
      "D": [
-      "SG-SST poco visible\nSG-SST obtiene 55 % de satisfacción (3,60), con muchas respuestas neutrales: el equipo conoce poco su gestión.\nPara 2027: Presentar el plan de SG-SST en la inducción, hacer pausas activas mensuales y comunicar por periodo lo realizado.",
-      "Beneficios poco conocidos\nEl conocimiento de beneficios llega al 80 % (4,10): la mayoría está satisfecha, pero pocos muy satisfechos.\nPara 2027: Explicar los beneficios del equipo en la inducción y entregar una guía sencilla.",
-      "Turnos y almuerzo con afán\nLos horarios tienen 85 % de satisfacción, pero el equipo pide distribuir de forma equitativa los turnos de acompañamiento, descansos, puerta y almuerzo, y tener un almuerzo tranquilo.\nPara 2027: Publicar una matriz de turnos rotativos que garantice a cada docente un tiempo completo de almuerzo.",
-      "De feliz a muy feliz\nTodos se sienten felices, pero el 55 % responde 4. Piden más bienestar y mejores espacios de trabajo (sillas, aulas).\nPara 2027: Sumar un espacio de bienestar por periodo y renovar el mobiliario docente por etapas."
+      "Sistema de seguridad y salud en el trabajo poco visible\nEl SG-SST existe, pero su gestión, sus acciones y sus resultados no se comunican al personal, lo que reduce su apropiación y su cumplimiento.",
+      "Beneficios laborales poco socializados\nEl personal no conoce a fondo los beneficios a los que tiene derecho (caja de compensación, bienestar, prestaciones), lo que limita su aprovechamiento.",
+      "Distribución desigual de turnos y cargas\nLos turnos de acompañamiento, descansos, puerta y almuerzo no siempre se distribuyen de forma equitativa, lo que afecta el descanso y la percepción de justicia del equipo.",
+      "Espacios de trabajo con necesidades de renovación\nEl mobiliario docente y algunos espacios de trabajo requieren renovación para ofrecer condiciones adecuadas de comodidad y ergonomía."
      ],
      "O": [
-      "Línea base 2026\nLa encuesta de docentes y coordinadores 2026 sirve como punto de partida para medir las metas 2027 con las mismas preguntas.\nPara 2027: Medir en noviembre de 2027 el efecto de cada acción sobre el personal con la misma encuesta.",
-      "Plan de bienestar laboral ya en marcha\nOrientación tiene un plan de bienestar laboral 2027 (autocuidado, reconocimiento, integración y charla de la caja de compensación).\nPara 2027: Financiar y apoyar ese plan desde la gestión administrativa, sin duplicar esfuerzos.",
-      "Beneficios de la caja de compensación\nLa caja de compensación ofrece servicios y beneficios que el equipo puede aprovechar.\nPara 2027: Incluirlos en la guía de beneficios y en la inducción."
+      "Plan de bienestar laboral institucional\nEl colegio cuenta con un plan de bienestar laboral liderado por Orientación que puede articularse y financiarse desde la gestión administrativa.",
+      "Alianzas con la caja de compensación y la ARL\nEstas entidades ofrecen programas de bienestar, capacitación y prevención sin costo adicional que pueden incorporarse al plan anual.",
+      "Medición anual de satisfacción del personal\nContar con una línea base permite fijar metas y medir con datos el efecto de las decisiones sobre el personal."
      ],
      "A": [
-      "Exigencias normativas de SG-SST\nEl sistema de gestión de seguridad y salud en el trabajo tiene estándares mínimos que el colegio debe cumplir y evidenciar, incluido el plan de emergencias.\nPara 2027: Mantener el plan anual actualizado y con evidencias para evitar sanciones y proteger al equipo.",
-      "Rotación de personal\nLa rotación docente aparece en los comentarios de las familias y obliga a contratar e inducir personal a mitad de camino.\nPara 2027: Cuidar el clima laboral, la claridad contractual y una inducción rápida para quienes llegan.",
-      "Cargas y tareas repetitivas\nEl equipo pide menos tareas repetitivas y una distribución justa de turnos y responsabilidades.\nPara 2027: Revisar que los procesos administrativos no sumen carga innecesaria al personal."
+      "Exigencias legales en seguridad y salud en el trabajo\nLa normatividad colombiana exige estándares mínimos y evidencias del SG-SST; su incumplimiento expone al colegio a sanciones y riesgos para el personal.",
+      "Rotación de personal docente\nLa salida de docentes durante el año genera costos de contratación, interrumpe procesos y afecta la continuidad en el aula.",
+      "Desgaste por sobrecarga administrativa\nLa acumulación de tareas repetitivas y responsabilidades adicionales puede afectar el clima laboral y la calidad del trabajo pedagógico."
      ]
     }
    },
@@ -2478,29 +2478,32 @@
     "titulo": "Gestión económica y proveedores",
     "preguntas": [],
     "evidencias": [
-     "Encuesta de familias 2026 (145 respuestas), encuesta docente y encuesta de estudiantes 2026."
+     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
     ],
     "items": {
      "F": [
-      "Matrícula y pagos bien valorados\nMatrícula y pagos por Phidias tienen 92,4 % de satisfacción de las familias, y la comunicación de procesos económicos sube de 86,7 % a 92,3 % (+5,6).\nPara 2027: Mantener la claridad en costos y fechas, y sumar canales de pago virtuales.",
-      "Comunicación administrativa en mejora\nLa comunicación de procesos administrativos con las familias sube a 90,2 % (+3,5).\nPara 2027: Sostener la comunicación por Phidias con tiempos de respuesta definidos.",
-      "Relación costo-beneficio favorable\nLas familias califican la relación costo-beneficio con 4,39 de 5 y solo el 8,3 % la califica con 3 o menos.\nPara 2027: Comunicar con claridad lo que incluye la pensión y cada servicio.",
-      "Servicio de ruta en recuperación\nEl servicio de ruta pasa de 69 % a 79,4 % (+10,4), aunque con una muestra pequeña (34 familias).\nPara 2027: Seguir de cerca el contrato del servicio y consultarlo de nuevo en 2027."
+      "Procesos de matrícula y pagos organizados\nLa matrícula y los pagos funcionan de forma ordenada a través de Phidias, con información clara sobre costos y fechas.",
+      "Comunicación económica transparente\nLa información sobre procesos económicos y administrativos llega a las familias de manera oportuna y comprensible.",
+      "Relación costo-beneficio reconocida\nLas familias perciben que el servicio educativo corresponde a la inversión que realizan.",
+      "Servicios complementarios en mejora\nServicios contratados como el transporte escolar muestran avances en su funcionamiento y supervisión."
      ],
      "D": [
-      "Pagos solo por algunos canales\nLas familias piden pagos virtuales (PSE o transferencia) para almuerzos, extracurriculares y certificados.\nPara 2027: Habilitar pagos virtuales para todos los servicios.",
-      "Restaurante y onces, un servicio contratado por ajustar\nLos docentes califican el restaurante y las onces con 50 % (15 % insatisfecho) y las familias con 77 % (−2,9). La petición número uno de las familias es calentar almuerzos (68 menciones), seguida de variedad (57) y precios (42).\nPara 2027: Supervisar al proveedor con un comité y acordar ajustes de menú, variedad, precios y la opción de calentar almuerzos.",
-      "Dirección Administrativa poco cercana a los estudiantes mayores\nLos estudiantes califican al Director Administrativo con 53 % en bachillerato, 68 % en 4°–5° y 82 % en 1°–3°. Las familias dan cerca de 86 % a Dirección Administrativa, con 12 % a 13 % de respuestas neutrales.\nPara 2027: Hacer más visible la gestión administrativa: qué se invierte, qué se mejora y cómo se atienden las solicitudes."
+      "Canales de pago limitados\nNo todos los servicios (alimentación, extracurriculares, certificados) cuentan con pagos virtuales, lo que genera trámites presenciales y demoras.",
+      "Supervisión insuficiente del servicio de alimentación\nEl restaurante y la cafetería no cuentan con un mecanismo formal de seguimiento al proveedor en calidad, variedad, precios y atención.",
+      "Baja visibilidad de la gestión administrativa\nLa comunidad, en especial los estudiantes mayores, no conoce las decisiones, inversiones y mejoras que realiza la Dirección Administrativa.",
+      "Ausencia de seguimiento sistemático al presupuesto\nLa ejecución del gasto no se compara de forma periódica con lo presupuestado, lo que dificulta anticipar desviaciones y priorizar inversiones."
      ],
      "O": [
-      "Mejoras rápidas de bajo costo\nCalentar almuerzos y pagos virtuales son peticiones concretas y frecuentes que mejoran la percepción rápidamente.\nPara 2027: Ejecutarlas en el primer periodo para que las familias vean el cambio pronto.",
-      "Phidias ya funciona\nPhidias tiene 92 % de satisfacción: la herramienta no es el problema.\nPara 2027: Usarla para comunicar costos, menús, pagos y respuestas sin agregar plataformas nuevas.",
-      "Comité de restaurante\nEl informe docente propone un comité para revisar menú, variedad y precios.\nPara 2027: Sumar familias al comité y usarlo para supervisar el contrato con el proveedor."
+      "Plataforma Phidias consolidada\nLa comunidad usa y confía en Phidias, lo que permite integrar pagos, comunicaciones y trámites sin adoptar nuevas herramientas.",
+      "Pagos electrónicos (PSE y transferencias)\nHabilitar medios de pago digitales facilita el recaudo, reduce la cartera y mejora la experiencia de las familias.",
+      "Mejoras de bajo costo y alto impacto\nAjustes puntuales en servicios, como la opción de calentar almuerzos, mejoran de forma rápida la percepción de las familias.",
+      "Comités de seguimiento con la comunidad\nInvolucrar a docentes y familias en la supervisión de los proveedores fortalece la calidad del servicio y la confianza."
      ],
      "A": [
-      "Familias sensibles a los costos\nLos costos aparecen en los comentarios de las familias (5 menciones).\nPara 2027: Explicar con anticipación cualquier ajuste de tarifas y lo que incluye.",
-      "Atrasos en pagos y flujo de caja\nLos atrasos en los pagos de pensión afectan el flujo de caja con el que se pagan nómina, proveedores y mejoras.\nPara 2027: Hacer seguimiento mensual a la cartera con recordatorios y acuerdos de pago.",
-      "Gastos fuera del presupuesto\nLas mejoras pedidas por familias, estudiantes y docentes (infraestructura, baños, mobiliario, conectividad) compiten por el mismo presupuesto.\nPara 2027: Priorizar las inversiones con un presupuesto aprobado y seguimiento por periodo."
+      "Sensibilidad de las familias a los costos\nLos incrementos de tarifas o cobros adicionales sin una comunicación clara pueden afectar la satisfacción y la permanencia.",
+      "Riesgo de cartera y flujo de caja\nLos atrasos en los pagos de pensión comprometen el cumplimiento de la nómina, el pago a proveedores y la ejecución de mejoras.",
+      "Competencia por recursos limitados\nLas necesidades de infraestructura, tecnología, mobiliario y bienestar compiten por un mismo presupuesto y exigen priorización.",
+      "Dependencia de proveedores externos\nLa calidad de servicios como alimentación y transporte depende de terceros, cuyo desempeño impacta directamente la imagen del colegio."
      ]
     }
    },
@@ -2510,27 +2513,28 @@
     "titulo": "Recursos físicos, mantenimiento y servicios de apoyo",
     "preguntas": [],
     "evidencias": [
-     "Encuestas de estudiantes (243 respuestas), familias y docentes 2026."
+     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
     ],
     "items": {
      "F": [
-      "Recursos tecnológicos\nLos docentes dan 90 % a los recursos físicos y digitales (iPads, tablets y plataformas) y las familias califican la tecnología con 4,38 de 5.\nPara 2027: Mantener los equipos con un plan de mantenimiento y reposición.",
-      "Primaria 1°–3° valora sus espacios\nLos estudiantes de 1°–3° califican salones, cafetería y zonas de descanso entre 65 % y 74 %.\nPara 2027: Llevar ese estándar de cuidado a los espacios de 4°–5° y bachillerato."
+      "Dotación tecnológica disponible\nEl colegio cuenta con iPads, tablets y plataformas digitales que apoyan el trabajo pedagógico y administrativo.",
+      "Espacios bien valorados en primaria\nLos espacios de los primeros grados se mantienen en buenas condiciones y son apreciados por los estudiantes."
      ],
      "D": [
-      "Baños, el espacio peor calificado\nLos baños tienen la menor satisfacción de los estudiantes en todos los niveles: 21 % en bachillerato, 28 % en primaria y 18 % en 4°–5°.\nPara 2027: Plan de aseo y mantenimiento con rondas del personal de servicios generales por jornada, dotación permanente y revisión mensual con representantes estudiantiles.",
-      "Conectividad a internet\nEn bachillerato la satisfacción con la conectividad llega al 41 %.\nPara 2027: Revisar la cobertura de la red wifi y reforzar los puntos débiles.",
-      "Infraestructura y espacios, la mayor brecha para las familias\nEs el aspecto con la nota más baja para las familias (4,00 frente a una importancia de 4,68): el 26,2 % lo califica con 3 o menos. Los estudiantes de bachillerato y 4°–5° califican salones, cafetería y zonas de descanso entre 52 % y 59 %, y piden canchas y zonas de juego más amplias y menos calor.\nPara 2027: Hacer un plan visible de mejoras de infraestructura, ventilación y zonas de descanso.",
-      "Mobiliario docente\nLos docentes piden mejores sillas y espacios de aula.\nPara 2027: Renovar el mobiliario docente por etapas."
+      "Baños con deficiencias de aseo y dotación\nLos baños presentan problemas de limpieza, dotación y mantenimiento en todos los niveles y son el espacio con mayor insatisfacción.",
+      "Conectividad insuficiente\nLa red de internet no ofrece una cobertura estable en todos los espacios, en especial en bachillerato.",
+      "Infraestructura con necesidades de mejora\nAulas, zonas de descanso, canchas y ventilación requieren intervenciones para responder a las expectativas de la comunidad.",
+      "Mantenimiento correctivo más que preventivo\nEl mantenimiento se realiza principalmente cuando surge el daño, sin un cronograma preventivo con responsables definidos."
      ],
      "O": [
-      "Vacaciones como ventana de obra\nLas vacaciones de mitad y fin de año permiten ejecutar mejoras sin afectar las clases.\nPara 2027: Programar las obras prioritarias en esas ventanas.",
-      "Representantes estudiantiles como aliados\nLos estudiantes proponen revisar cada mes el estado de los baños con sus representantes.\nPara 2027: Usar esa revisión como control de calidad del aseo y el mantenimiento.",
-      "Mostrar lo que se mejora\nLas familias valoran ver los cambios: un plan visible de mejoras convierte una debilidad en confianza.\nPara 2027: Publicar por periodo qué se mejoró y en qué se invirtió."
+      "Vacaciones escolares como ventana de intervención\nLos periodos de receso permiten ejecutar obras y mejoras sin afectar las actividades académicas.",
+      "Participación estudiantil en el control de servicios\nLos representantes estudiantiles pueden apoyar la verificación periódica del estado de baños y espacios comunes.",
+      "Comunicación visible de las mejoras\nDar a conocer a la comunidad qué se mejora y en qué se invierte fortalece la confianza en la gestión."
      ],
      "A": [
-      "Preparación ante emergencias\nLas familias piden estar mejor preparados para un sismo y hacer simulacros de evacuación (5 menciones).\nPara 2027: Actualizar el plan de emergencias del SG-SST y hacer simulacros con brigadas del personal.",
-      "Desgaste sin mantenimiento\nEspacios, baños, equipos y red se deterioran más rápido cuando no hay un plan de mantenimiento con responsables.\nPara 2027: Asignar responsables y un cronograma de mantenimiento preventivo."
+      "Riesgos ante emergencias\nLa ubicación del colegio en zona sísmica exige un plan de emergencias actualizado, brigadas capacitadas y simulacros periódicos.",
+      "Deterioro acelerado de instalaciones y equipos\nSin un plan de mantenimiento preventivo, espacios, equipos y red se deterioran más rápido y elevan los costos de reparación.",
+      "Expectativas crecientes de la comunidad\nLas familias comparan las instalaciones con otras instituciones, lo que eleva la exigencia sobre la infraestructura."
      ]
     }
    }
