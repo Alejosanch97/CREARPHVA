@@ -20,7 +20,7 @@ export const QUAD = {
   A: { id: "A", label: "Amenazas", one: "Amenaza", verbo: "Omitir / mitigar", color: "#a8456a", icon: ShieldAlert, tipo: "Riesgo externo" },
 };
 const ORDER = ["F", "D", "O", "A"];
-const LIST = ["rectoria", "academica", "bilinguismo", "convivencia", "bienestar"].map((k) => DATA[k]);
+const LIST = ["rectoria", "administrativa", "academica", "bilinguismo", "convivencia", "bienestar"].map((k) => DATA[k]);
 const ACT = /^(Acci[oó]n(es)? para [^:]+:|Aspectos? por mejorar:)/i;
 const low = (s) => String(s || "").trim().toLowerCase();
 const total = (secs) => { const t = { F: 0, D: 0, O: 0, A: 0 }; secs.forEach((s) => ORDER.forEach((q) => { t[q] += s.items[q].length; })); return t; };
