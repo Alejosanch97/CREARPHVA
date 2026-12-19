@@ -2422,8 +2422,8 @@
   "id": "administrativa",
   "email": "alejocrear@gmail.com",
   "rol": "Dirección Administrativa",
-  "titulo": "DOFA – Gestión Administrativa",
-  "subtitulo": "Gestión del talento humano, gestión económica y recursos físicos · Diagnóstico 2026 para el plan 2027",
+  "titulo": "DOFA rediseñado – Gestión Administrativa",
+  "subtitulo": "Diagnóstico integrado y orientaciones estratégicas para el mejoramiento institucional 2027",
   "gestion": "directiva",
   "orden": [
    "F",
@@ -2441,100 +2441,283 @@
    {
     "id": "s1",
     "codigo": "S1",
-    "titulo": "Gestión del talento humano",
+    "titulo": "Procesos administrativos, atención y transformación digital",
     "preguntas": [],
+    "indicadores": [
+     "Este componente reúne el apoyo administrativo a la gestión académica, la atención a las familias, los trámites, las plataformas institucionales y la disponibilidad de recursos tecnológicos para el servicio educativo.",
+     "Lectura estratégica: El reto es pasar de tener varias plataformas a gestionarlas como un ecosistema útil, articulado y medible. La atención administrativa es una fortaleza; el punto de mejora es asegurar oportunidad, continuidad, automatización y apropiación por parte de todos los usuarios."
+    ],
     "evidencias": [
-     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
     ],
     "items": {
      "F": [
-      "Clima laboral positivo y sentido de pertenencia\nEl equipo de docentes y coordinadores se siente a gusto trabajando en CREAR. Existe un ambiente de compañerismo y respeto que favorece la permanencia y el compromiso con el proyecto institucional.",
-      "Atención administrativa cercana y confiable\nSecretaría Administrativa y Dirección Administrativa son reconocidas por su trato oportuno, respetuoso y resolutivo frente a las necesidades del personal y de las familias.",
-      "Condiciones laborales claras\nLa jornada, el salario y las funciones de cada cargo se conocen y se cumplen, lo que da estabilidad y confianza al personal.",
-      "Cultura de reconocimiento y bienestar\nEl colegio mantiene estímulos, celebraciones y actividades de bienestar que el equipo valora y que fortalecen la motivación.",
-      "Personal de apoyo comprometido\nLos servicios de apoyo, como enfermería y servicios generales, cumplen un papel clave en el funcionamiento diario y son bien valorados por la comunidad."
+      "PHIDIAS facilita matrículas, renovaciones, pagos, documentación, comunicación y seguimiento de procesos; cuenta con aceptación del 92 % entre las familias.",
+      "La Secretaría Administrativa es reconocida por su atención: 93,7 % de satisfacción familiar y 100 % de valoración favorable de colaboradores, según el DOFA 2026.",
+      "Existe acompañamiento presencial a las familias con dificultades digitales y capacidad para atender matrículas extraordinarias.",
+      "CREAR dispone de un ecosistema de herramientas: PHIDIAS, UNOi, Richmond, Progrentis, sistemas contables, recursos audiovisuales, iPads y tabletas.",
+      "El diagnóstico anual de necesidades permite priorizar progresivamente recursos físicos, didácticos y tecnológicos."
      ],
      "D": [
-      "Sistema de seguridad y salud en el trabajo poco visible\nEl SG-SST existe, pero su gestión, sus acciones y sus resultados no se comunican al personal, lo que reduce su apropiación y su cumplimiento.",
-      "Beneficios laborales poco socializados\nEl personal no conoce a fondo los beneficios a los que tiene derecho (caja de compensación, bienestar, prestaciones), lo que limita su aprovechamiento.",
-      "Distribución desigual de turnos y cargas\nLos turnos de acompañamiento, descansos, puerta y almuerzo no siempre se distribuyen de forma equitativa, lo que afecta el descanso y la percepción de justicia del equipo.",
-      "Espacios de trabajo con necesidades de renovación\nEl mobiliario docente y algunos espacios de trabajo requieren renovación para ofrecer condiciones adecuadas de comodidad y ergonomía."
+      "El proceso de matrícula aún puede exigir descargar, imprimir o firmar y volver a cargar documentos, generando pasos y reprocesos.",
+      "Algunas familias presentan brechas de acceso, conectividad o manejo digital; la Secretaría requiere fortalecer competencias tecnológicas para aprovechar mejor PHIDIAS.",
+      "El 29 % de las familias que han solicitado atención manifiesta esperar tres días o más o no recibir respuesta; debe revisarse el flujo de atención y sus responsables.",
+      "Las plataformas no están plenamente integradas; persisten duplicidad de registros y dispersión de información.",
+      "La integración/apropiación de UNOi alcanza 65 % entre docentes y coordinadores; la percepción estudiantil de herramientas digitales se ubica entre 52 % y 70 %, con Progrentis como foco de atención.",
+      "Algunas tabletas presentan limitaciones de capacidad y rendimiento para Progrentis, Financial Skills y Richmond.",
+      "Las matrículas extemporáneas y la concentración de procesos en una persona pueden generar sobrecarga y riesgos de continuidad."
      ],
      "O": [
-      "Plan de bienestar laboral institucional\nEl colegio cuenta con un plan de bienestar laboral liderado por Orientación que puede articularse y financiarse desde la gestión administrativa.",
-      "Alianzas con la caja de compensación y la ARL\nEstas entidades ofrecen programas de bienestar, capacitación y prevención sin costo adicional que pueden incorporarse al plan anual.",
-      "Medición anual de satisfacción del personal\nContar con una línea base permite fijar metas y medir con datos el efecto de las decisiones sobre el personal."
+      "Automatizar trámites y gestión documental mediante funcionalidades ya disponibles en PHIDIAS.",
+      "Establecer protocolo de atención con responsables, clasificación de solicitudes, tiempos máximos, alertas y trazabilidad.",
+      "Desarrollar formación digital diferenciada para familias, personal administrativo, docentes y estudiantes.",
+      "Usar encuestas e indicadores de uso para decidir qué plataformas mantener, fortalecer, ajustar o reemplazar.",
+      "Planificar la renovación gradual de tabletas y equipos según criticidad pedagógica y presupuesto.",
+      "Explorar integraciones, alianzas tecnológicas y soporte técnico que reduzcan reprocesos y riesgos."
      ],
      "A": [
-      "Exigencias legales en seguridad y salud en el trabajo\nLa normatividad colombiana exige estándares mínimos y evidencias del SG-SST; su incumplimiento expone al colegio a sanciones y riesgos para el personal.",
-      "Rotación de personal docente\nLa salida de docentes durante el año genera costos de contratación, interrumpe procesos y afecta la continuidad en el aula.",
-      "Desgaste por sobrecarga administrativa\nLa acumulación de tareas repetitivas y responsabilidades adicionales puede afectar el clima laboral y la calidad del trabajo pedagógico."
+      "La obsolescencia tecnológica puede elevar costos y reducir la funcionalidad de plataformas educativas.",
+      "Las fallas de conectividad, interrupciones y falta de soporte pueden afectar continuidad académica y administrativa.",
+      "La dependencia de proveedores externos puede generar cambios de precio, interrupciones o riesgos de seguridad de la información.",
+      "La brecha digital y las dificultades de conectividad de algunas familias pueden retrasar trámites y afectar la experiencia.",
+      "Las demoras en respuestas docentes, aunque no son responsabilidad exclusiva de Administración, pueden afectar la percepción global del servicio."
      ]
     }
    },
    {
     "id": "s2",
     "codigo": "S2",
-    "titulo": "Gestión económica y proveedores",
+    "titulo": "Planta física, dotación, mantenimiento y ambientes",
     "preguntas": [],
+    "indicadores": [
+     "Se integran infraestructura de las dos sedes, espacios pedagógicos y recreativos, dotación, inventario, conectividad, mantenimiento y adecuación de ambientes para el proyecto bilingüe.",
+     "Lectura estratégica: La prioridad no es intentar resolver simultáneamente todas las necesidades de infraestructura. Se requiere inventario, mantenimiento preventivo y priorización basada en seguridad, continuidad del servicio, impacto pedagógico y satisfacción."
+    ],
     "evidencias": [
-     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
     ],
     "items": {
      "F": [
-      "Procesos de matrícula y pagos organizados\nLa matrícula y los pagos funcionan de forma ordenada a través de Phidias, con información clara sobre costos y fechas.",
-      "Comunicación económica transparente\nLa información sobre procesos económicos y administrativos llega a las familias de manera oportuna y comprensible.",
-      "Relación costo-beneficio reconocida\nLas familias perciben que el servicio educativo corresponde a la inversión que realizan.",
-      "Servicios complementarios en mejora\nServicios contratados como el transporte escolar muestran avances en su funcionamiento y supervisión."
+      "Las dos sedes están organizadas por niveles educativos y responden a las necesidades de Preescolar, Primaria y Bachillerato.",
+      "Las aulas cuentan con recursos audiovisuales como video beam, sonido y Apple TV.",
+      "CREAR dispone de laboratorio de sistemas y robótica, laboratorio integrado de ciencias y recursos didácticos.",
+      "Los espacios cuentan con ambientación bilingüe que fortalece la identidad institucional y la exposición al inglés.",
+      "Se organizan turnos de descanso y uso de patio y cancha para aprovechar la capacidad disponible.",
+      "Existe un mecanismo de reporte de daños y novedades mediante códigos QR o formatos, y disposición administrativa para atenderlos."
      ],
      "D": [
-      "Canales de pago limitados\nNo todos los servicios (alimentación, extracurriculares, certificados) cuentan con pagos virtuales, lo que genera trámites presenciales y demoras.",
-      "Supervisión insuficiente del servicio de alimentación\nEl restaurante y la cafetería no cuentan con un mecanismo formal de seguimiento al proveedor en calidad, variedad, precios y atención.",
-      "Baja visibilidad de la gestión administrativa\nLa comunidad, en especial los estudiantes mayores, no conoce las decisiones, inversiones y mejoras que realiza la Dirección Administrativa.",
-      "Ausencia de seguimiento sistemático al presupuesto\nLa ejecución del gasto no se compara de forma periódica con lo presupuestado, lo que dificulta anticipar desviaciones y priorizar inversiones."
+      "El laboratorio integrado de ciencias presenta bajo aprovechamiento para prácticas experimentales.",
+      "Se requiere un espacio más adecuado para plataformas digitales, recursos tecnológicos y actividades académicas multiuso.",
+      "Las dimensiones de las instalaciones limitan la disponibilidad de espacios recreativos, deportivos y académicos y pueden restringir el crecimiento.",
+      "No existe un programa institucional suficientemente sistematizado de mantenimiento preventivo y correctivo.",
+      "No se dispone de inventario digital actualizado de recursos físicos, didácticos y tecnológicos.",
+      "El mantenimiento es principalmente reactivo; faltan registros consolidados de frecuencia de daños, tiempos de reparación y costos.",
+      "Los baños, la dotación, la ventilación, algunas aulas, zonas de descanso y canchas requieren mejoras según la percepción de la comunidad.",
+      "La conectividad no ofrece cobertura estable en todos los espacios, especialmente en Bachillerato."
      ],
      "O": [
-      "Plataforma Phidias consolidada\nLa comunidad usa y confía en Phidias, lo que permite integrar pagos, comunicaciones y trámites sin adoptar nuevas herramientas.",
-      "Pagos electrónicos (PSE y transferencias)\nHabilitar medios de pago digitales facilita el recaudo, reduce la cartera y mejora la experiencia de las familias.",
-      "Mejoras de bajo costo y alto impacto\nAjustes puntuales en servicios, como la opción de calentar almuerzos, mejoran de forma rápida la percepción de las familias.",
-      "Comités de seguimiento con la comunidad\nInvolucrar a docentes y familias en la supervisión de los proveedores fortalece la calidad del servicio y la confianza."
+      "Implementar un plan anual de mantenimiento preventivo y correctivo para ambas sedes, con cronograma, responsables, presupuesto y evidencia de cierre.",
+      "Crear inventario digital con identificación, ubicación, estado, responsable, vida útil y necesidades de reposición.",
+      "Fortalecer los reportes QR con estados de atención, tiempos de respuesta y trazabilidad.",
+      "Usar los recesos escolares para ejecutar obras y adecuaciones de menor interferencia con la actividad académica.",
+      "Implementar un programa de uso pedagógico de los laboratorios de ciencias, sistemas y robótica, articulado con currículo y proyectos STEAM.",
+      "Reorganizar espacios existentes como ambientes flexibles, tecnológicos y multidisciplinarios.",
+      "Priorizar inversión en baños, conectividad y mobiliario según resultados de satisfacción y riesgo operativo."
      ],
      "A": [
-      "Sensibilidad de las familias a los costos\nLos incrementos de tarifas o cobros adicionales sin una comunicación clara pueden afectar la satisfacción y la permanencia.",
-      "Riesgo de cartera y flujo de caja\nLos atrasos en los pagos de pensión comprometen el cumplimiento de la nómina, el pago a proveedores y la ejecución de mejoras.",
-      "Competencia por recursos limitados\nLas necesidades de infraestructura, tecnología, mobiliario y bienestar compiten por un mismo presupuesto y exigen priorización.",
-      "Dependencia de proveedores externos\nLa calidad de servicios como alimentación y transporte depende de terceros, cuyo desempeño impacta directamente la imagen del colegio."
+      "Las limitaciones físicas pueden dificultar el crecimiento de matrícula y la ampliación de servicios.",
+      "La obsolescencia de equipos y el incremento de costos de mantenimiento y reposición presionan el presupuesto.",
+      "Las fallas inesperadas de infraestructura o tecnología pueden interrumpir clases y procesos administrativos.",
+      "El uso intensivo de espacios puede acelerar el desgaste de instalaciones.",
+      "Instituciones competidoras con mayores escenarios deportivos o laboratorios pueden elevar las expectativas de las familias."
      ]
     }
    },
    {
     "id": "s3",
     "codigo": "S3",
-    "titulo": "Recursos físicos, mantenimiento y servicios de apoyo",
+    "titulo": "Servicios complementarios y gestión de proveedores",
     "preguntas": [],
+    "indicadores": [
+     "Incluye restaurante, cafetería, enfermería y transporte escolar, así como selección, contratación, supervisión y evaluación de proveedores y operadores.",
+     "Lectura estratégica: Los conceptos sanitarios favorables y la satisfacción del usuario son evidencias distintas: los primeros respaldan las condiciones verificadas en una inspección; las segundas reflejan la experiencia cotidiana. La gestión debe monitorear ambas, sin asumir que una sustituye a la otra."
+    ],
     "evidencias": [
-     "Fuentes del diagnóstico: encuestas de satisfacción 2026 de docentes y coordinadores, familias y estudiantes, y revisión de los procesos administrativos."
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
     ],
     "items": {
      "F": [
-      "Dotación tecnológica disponible\nEl colegio cuenta con iPads, tablets y plataformas digitales que apoyan el trabajo pedagógico y administrativo.",
-      "Espacios bien valorados en primaria\nLos espacios de los primeros grados se mantienen en buenas condiciones y son apreciados por los estudiantes."
+      "CREAR dispone de servicios complementarios que apoyan el bienestar y la atención integral de los estudiantes.",
+      "Los conceptos sanitarios favorables de la Secretaría Distrital de Salud respaldan las condiciones higiénico-sanitarias verificadas en los servicios e instalaciones correspondientes.",
+      "Enfermería presenta valoración positiva de estudiantes y colaboradores.",
+      "Existen proveedores recurrentes y compras orientadas al control de costos y al uso eficiente de los recursos.",
+      "Las encuestas institucionales permiten recoger percepciones de familias, estudiantes y colaboradores."
      ],
      "D": [
-      "Baños con deficiencias de aseo y dotación\nLos baños presentan problemas de limpieza, dotación y mantenimiento en todos los niveles y son el espacio con mayor insatisfacción.",
-      "Conectividad insuficiente\nLa red de internet no ofrece una cobertura estable en todos los espacios, en especial en bachillerato.",
-      "Infraestructura con necesidades de mejora\nAulas, zonas de descanso, canchas y ventilación requieren intervenciones para responder a las expectativas de la comunidad.",
-      "Mantenimiento correctivo más que preventivo\nEl mantenimiento se realiza principalmente cuando surge el daño, sin un cronograma preventivo con responsables definidos."
+      "El servicio de restaurante y onces presenta oportunidades de mejora; el DOFA 2026 registra 50 % de satisfacción entre docentes y coordinadores.",
+      "Las familias han señalado reiteradamente dificultades relacionadas con el calentamiento y la entrega oportuna de almuerzos.",
+      "No existe un programa formal y sistemático de selección, clasificación y evaluación de proveedores con criterios de calidad, precio, oportunidad, garantías y cumplimiento.",
+      "Las decisiones de compra se orientan principalmente por el factor económico y no siempre se documenta la comparación integral de calidad y costo.",
+      "Falta un sistema periódico y documentado para evaluar cada servicio, asignar responsables a las acciones correctivas y verificar su efectividad.",
+      "Se requiere diferenciar la medición de satisfacción por servicio y por grupo usuario."
      ],
      "O": [
-      "Vacaciones escolares como ventana de intervención\nLos periodos de receso permiten ejecutar obras y mejoras sin afectar las actividades académicas.",
-      "Participación estudiantil en el control de servicios\nLos representantes estudiantiles pueden apoyar la verificación periódica del estado de baños y espacios comunes.",
-      "Comunicación visible de las mejoras\nDar a conocer a la comunidad qué se mejora y en qué se invierte fortalece la confianza en la gestión."
+      "Conformar un comité de restaurante y cafetería con participación de docentes y familias para revisar menú, variedad, opciones saludables, precios y atención.",
+      "Establecer acuerdos de mejora con operadores, estándares verificables, indicadores, tiempos y mecanismos de seguimiento.",
+      "Implementar evaluación trimestral diferenciada de restaurante, cafetería, enfermería y transporte.",
+      "Crear base de datos y matriz de evaluación de proveedores que incluya cotizaciones, garantías, cumplimiento, reclamaciones y desempeño.",
+      "Ampliar y diversificar proveedores mediante estudios de mercado y comparación de ofertas.",
+      "Implementar alternativa viable para calentar almuerzos y medir su efecto en la satisfacción.",
+      "Utilizar observaciones de usuarios y resultados de encuestas para priorizar planes de mejora."
      ],
      "A": [
-      "Riesgos ante emergencias\nLa ubicación del colegio en zona sísmica exige un plan de emergencias actualizado, brigadas capacitadas y simulacros periódicos.",
-      "Deterioro acelerado de instalaciones y equipos\nSin un plan de mantenimiento preventivo, espacios, equipos y red se deterioran más rápido y elevan los costos de reparación.",
-      "Expectativas crecientes de la comunidad\nLas familias comparan las instalaciones con otras instituciones, lo que eleva la exigencia sobre la infraestructura."
+      "El incumplimiento de estándares sanitarios, de manipulación de alimentos o de seguridad por parte de operadores puede comprometer la salud y el bienestar.",
+      "La dependencia de terceros puede afectar continuidad, calidad y oportunidad del servicio.",
+      "El menor precio como criterio dominante puede comprometer calidad, durabilidad o eficiencia.",
+      "La insatisfacción persistente con alimentación, cafetería o transporte puede afectar confianza y percepción del servicio educativo.",
+      "Los cambios de precios y disponibilidad de productos pueden generar dificultades de abastecimiento."
+     ]
+    }
+   },
+   {
+    "id": "s4",
+    "codigo": "S4",
+    "titulo": "Talento humano, bienestar y SG-SST",
+    "preguntas": [],
+    "indicadores": [
+     "Incluye selección, contratación, inducción, asignación de funciones, nómina, turnos, formación, evaluación, reconocimiento, bienestar laboral y seguridad y salud en el trabajo.",
+     "Lectura estratégica: El clima positivo es un activo que debe protegerse. Es importante distinguir el indicador de «sentirse feliz» del indicador más exigente de calificarse como «muy feliz»: el PHVA 2027 fija para este último una línea base de 45 % y una meta de 60 %. No deben mezclarse ambas mediciones."
+    ],
+    "evidencias": [
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
+    ],
+    "items": {
+     "F": [
+      "Existen procesos organizados de selección, contratación e inducción para vincular personal alineado con el PEI y la identidad CREAR.",
+      "El clima laboral es favorable: el DOFA 2026 registra 100 % de docentes y coordinadores que manifiestan sentirse felices trabajando en CREAR y 100 % de satisfacción con el trabajo en equipo.",
+      "Las estrategias de bienestar, estímulos, celebraciones y acompañamiento socioemocional alcanzan 95 % de satisfacción entre los colaboradores encuestados.",
+      "Se desarrollan procesos de formación y actualización docente que fortalecen competencias profesionales, pedagógicas y bilingües.",
+      "El proceso de retroalimentación del desempeño registra valoración positiva del 90 %.",
+      "Se cuenta con estructura administrativa para la gestión de contratos, nómina y obligaciones laborales."
+     ],
+     "D": [
+      "Se requiere visibilizar y fortalecer la formación, el acompañamiento y el reconocimiento del personal de servicios generales y apoyo.",
+      "Es necesario aumentar la cercanía, escucha y reconocimiento individual y colectivo de docentes y demás colaboradores.",
+      "La satisfacción con la organización de jornadas pedagógicas y capacitaciones es de 60 %, aunque el contenido formativo alcanza 85 %.",
+      "Se requiere fortalecer la equidad y transparencia en la distribución de turnos, acompañamientos, descansos y cargas.",
+      "El SG-SST existe, pero su gestión, acciones y resultados deben hacerse más visibles y comprensibles para el personal.",
+      "Los beneficios laborales no siempre son suficientemente conocidos por los colaboradores.",
+      "Algunos espacios de trabajo y mobiliario requieren renovación para mejorar ergonomía y comodidad."
+     ],
+     "O": [
+      "Consolidar un programa de bienestar laboral articulado con Orientación Escolar, con espacios de escucha, reconocimiento, integración y acompañamiento.",
+      "Aprovechar programas de la caja de compensación y la ARL para capacitación, prevención y bienestar.",
+      "Implementar inducción administrativa integral y guía de beneficios, canales y procedimientos.",
+      "Publicar y revisar periódicamente una matriz de turnos equitativa y ajustada a las cargas de trabajo.",
+      "Fortalecer el SG-SST con plan anual, pausas activas, inspecciones, formación, exámenes ocupacionales y comunicación de resultados.",
+      "Diseñar formación diferenciada para docentes, administrativos y personal de servicios generales.",
+      "Evaluar anualmente satisfacción, bienestar, conocimiento de beneficios y percepción del SG-SST."
+     ],
+     "A": [
+      "El incumplimiento de obligaciones laborales o de estándares del SG-SST puede generar sanciones y riesgos para los trabajadores.",
+      "La sobrecarga y el desgaste emocional pueden afectar bienestar, clima y calidad del trabajo.",
+      "La rotación docente puede generar costos, pérdida de experiencia y discontinuidad pedagógica.",
+      "Las relaciones interpersonales deficientes o la falta de comunicación pueden deteriorar el clima laboral.",
+      "El aumento de costos laborales y prestacionales reduce el margen disponible para incentivos económicos."
+     ]
+    }
+   },
+   {
+    "id": "s5",
+    "codigo": "S5",
+    "titulo": "Gestión financiera, presupuesto, cartera y sostenibilidad",
+    "preguntas": [],
+    "indicadores": [
+     "Incluye planeación presupuestal, seguimiento contable, flujo de caja, recaudo, recuperación de cartera, control de costos, pagos y decisiones de inversión.",
+     "Lectura estratégica: La revisión contable mensual ya existe y constituye una fortaleza; el reto es convertirla en una herramienta prospectiva. La debilidad no es la ausencia de revisión, sino la necesidad de sistematizar indicadores, proyecciones y alertas que permitan anticipar insuficiencias antes de comprometer la operación."
+    ],
+    "evidencias": [
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
+    ],
+    "items": {
+     "F": [
+      "CREAR cuenta con un sistema contable organizado y actualizado conforme a la normatividad vigente, respaldado por contadora y auxiliar contable.",
+      "Se elaboran informes contables y financieros que permiten a Rectoría analizar la situación económica y tomar decisiones.",
+      "Rectoría y la contadora revisan mensualmente el proceso contable, evalúan resultados y realizan ajustes al presupuesto.",
+      "Existe control de gastos y una cultura de optimización y priorización de recursos.",
+      "PHIDIAS dispone de botón de pagos que facilita el cumplimiento de obligaciones económicas por parte de las familias.",
+      "Se realiza seguimiento personalizado a familias con incumplimientos, mediante citaciones, acuerdos de pago y acciones de recuperación."
+     ],
+     "D": [
+      "La disponibilidad presupuestal es limitada frente a las necesidades de infraestructura, tecnología, recursos pedagógicos y bienestar.",
+      "En determinados periodos los recursos disponibles no alcanzan para cubrir todos los gastos y necesidades de CREAR.",
+      "Se requiere fortalecer la proyección financiera de mediano y largo plazo y el análisis anticipado del flujo de caja.",
+      "El seguimiento mensual con la contadora debe complementarse con un tablero consolidado de indicadores, alertas y escenarios de liquidez.",
+      "Se requiere medir sistemáticamente la ejecución frente al presupuesto, la desviación por rubro, el recaudo, los acuerdos de pago y las necesidades de inversión.",
+      "Los costos laborales y prestacionales limitan el margen para ampliar beneficios económicos y salario emocional."
+     ],
+     "O": [
+      "Consolidar proyecciones mensuales y anuales de ingresos, gastos y flujo de caja con escenarios de matrícula y recaudo.",
+      "Implementar tablero de indicadores de liquidez, ejecución presupuestal, cartera, costos operativos y capacidad de inversión.",
+      "Definir alertas tempranas de desviaciones y criterios para priorizar gastos obligatorios, operación, seguridad, continuidad pedagógica e inversiones estratégicas.",
+      "Ampliar pagos virtuales a otros servicios y fortalecer recordatorios y alertas de vencimiento.",
+      "Establecer política de cartera con responsables, fechas, acuerdos y seguimiento de compromisos.",
+      "Negociar con proveedores, planificar compras y buscar eficiencias sin comprometer calidad.",
+      "Desarrollar alternativas de bienestar no monetarias para fortalecer reconocimiento y permanencia."
+     ],
+     "A": [
+      "El incremento de costos laborales, prestacionales, tributarios, servicios públicos y mantenimiento puede reducir la capacidad de inversión.",
+      "Las dificultades económicas de las familias y los retrasos en pagos pueden afectar el flujo de caja.",
+      "Las necesidades de infraestructura, tecnología, bienestar y bilingüismo compiten por recursos limitados.",
+      "Los cambios normativos y económicos pueden incrementar los costos de operación.",
+      "La competencia educativa puede exigir inversiones sostenidas en calidad, tecnología e innovación."
+     ]
+    }
+   },
+   {
+    "id": "s6",
+    "codigo": "S6",
+    "titulo": "Direccionamiento administrativo, innovación y gestión de riesgos",
+    "preguntas": [],
+    "indicadores": [
+     "Este componente integra la articulación de la administración con el PEI, los objetivos institucionales, la innovación, las alianzas, el cumplimiento normativo, la anticipación de riesgos y la sostenibilidad.",
+     "Lectura estratégica: El reconocimiento bilingüe constituye un logro estratégico, pero su sostenibilidad depende de alinear las decisiones administrativas con el PEI, proyectar los recursos requeridos y gestionar los riesgos de manera preventiva."
+    ],
+    "evidencias": [
+     "Fuentes documentales: DOFA Gestión Administrativa 2026 y Gestión Administrativa – Plan de Mejoramiento PHVA 2027."
+    ],
+    "items": {
+     "F": [
+      "La gestión administrativa se articula con el PEI y las prioridades institucionales mediante decisiones de recursos, plataformas, formación y adecuaciones.",
+      "CREAR actualizó el PEI, los planes de área y las mallas curriculares para consolidar el enfoque bilingüe.",
+      "El reconocimiento como Colegio Bilingüe Nacional, formalizado mediante resolución el 1 de diciembre de 2026, evidencia capacidad de gestión institucional.",
+      "Se utilizan herramientas tecnológicas y metodologías que apoyan la gestión administrativa y la propuesta pedagógica.",
+      "Se realiza evaluación institucional y seguimiento a metas de mejoramiento.",
+      "El liderazgo de Rectoría permite identificar necesidades, coordinar áreas y gestionar oportunidades de desarrollo."
+     ],
+     "D": [
+      "Algunas iniciativas estratégicas pueden verse limitadas por la disponibilidad presupuestal.",
+      "Se requiere medir con mayor precisión el aporte de las decisiones administrativas al cumplimiento de los objetivos del PEI.",
+      "Las alianzas con universidades, colegios bilingües, entidades culturales y organizaciones especializadas aún pueden desarrollarse de forma más sistemática.",
+      "Se necesita documentar el impacto de las herramientas tecnológicas, las alianzas y las buenas prácticas adoptadas.",
+      "La gestión ha demostrado capacidad de respuesta; debe consolidar mecanismos más sistemáticos de anticipación normativa, económica, tecnológica y operativa.",
+      "Se requiere una matriz institucional de riesgos y oportunidades con responsables, controles, periodicidad y evidencia."
+     ],
+     "O": [
+      "Convertir los objetivos del PEI en planes administrativos por área, con responsables, indicadores, recursos y revisión periódica.",
+      "Formalizar alianzas con universidades, instituciones bilingües, entidades culturales y organizaciones que aporten al desarrollo institucional.",
+      "Participar en redes, encuentros y comunidades de aprendizaje para identificar y adaptar buenas prácticas.",
+      "Aprovechar el reconocimiento bilingüe para fortalecer la visibilidad, reputación y propuesta de valor de CREAR.",
+      "Implementar matriz de riesgos estratégicos y oportunidades que incluya ámbitos normativo, financiero, tecnológico, laboral, infraestructura y continuidad del servicio.",
+      "Establecer revisión periódica de cambios normativos y de su impacto presupuestal y operativo.",
+      "Comunicar a la comunidad las inversiones, mejoras y resultados de la gestión administrativa."
+     ],
+     "A": [
+      "Los cambios en legislación educativa, laboral, tributaria, protección de datos y seguridad y salud en el trabajo pueden exigir ajustes e inversiones.",
+      "El incremento de costos y los cambios en la capacidad económica de las familias pueden afectar matrícula, recaudo y sostenibilidad.",
+      "La evolución tecnológica y pedagógica exige actualización permanente.",
+      "La competencia entre instituciones educativas eleva las expectativas de calidad, bilingüismo, infraestructura e innovación.",
+      "Emergencias o situaciones externas pueden afectar la continuidad del servicio y la estabilidad financiera."
      ]
     }
    }
